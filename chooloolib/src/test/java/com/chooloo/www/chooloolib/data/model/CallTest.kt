@@ -1,6 +1,9 @@
 package com.chooloo.www.chooloolib.data.model
 
 import android.content.ComponentName
+import android.os.Build.VERSION.SDK_INT
+import android.os.Build.VERSION_CODES.Q
+import android.os.Build.VERSION_CODES.S
 import android.os.Bundle
 import android.os.Looper
 import android.telecom.Call.EXTRA_SUGGESTED_PHONE_ACCOUNTS
@@ -32,8 +35,8 @@ class CallTest {
         callIntentExtras: Bundle? = null,
     ): android.telecom.Call {
         val details = mockk<Details>(relaxed = true) {
-            every { this@mockk.state } returns state
-            every { callDirection } returns direction
+            if (SDK_INT >= S) every { this@mockk.state } returns state
+            if (SDK_INT >= Q) every { callDirection } returns direction
             every { gatewayInfo } returns null
             every { extras } returns null
             every { intentExtras } returns callIntentExtras
@@ -41,7 +44,13 @@ class CallTest {
             every { disconnectCause } returns null
             every { handle } returns null
         }
-        return mockk(relaxed = true) { every { this@mockk.details } returns details }
+        return mockk(relaxed = true) {
+            every { this@mockk.details } returns details
+            if (SDK_INT < S) {
+                @Suppress("DEPRECATION")
+                every { this@mockk.state } returns state
+            }
+        }
     }
 
     @Test
