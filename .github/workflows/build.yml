@@ -19,15 +19,15 @@ jobs:
           # default is read-only off the default branch; all work happens on feature branches
           cache-read-only: false
       - run: chmod +x gradlew
-      - run: ./gradlew assembleDebug testDebugUnitTest lintDebug --console=plain
-      - uses: actions/upload-artifact@v5
+      - run: ./gradlew assembleDebug testDebugUnitTest lintDebug --console=plain --warning-mode all
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: debug-apks
           path: |
             koler/build/outputs/apk/debug/*.apk
             kontacts/build/outputs/apk/debug/*.apk
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: reports

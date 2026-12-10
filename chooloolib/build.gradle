@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace "com.chooloo.www.chooloolib"
+    namespace = "com.chooloo.www.chooloolib"
     compileSdk libs.versions.compileSdk.get().toInteger()
 
     compileOptions {
@@ -13,8 +13,8 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 
-    buildFeatures { viewBinding true }
-    lint { abortOnError false } // report-only until the Phase 5 lint cleanup
+    buildFeatures { viewBinding = true }
+    lint { abortOnError = false } // report-only until the Phase 5 lint cleanup
 
     defaultConfig {
         minSdk libs.versions.minSdk.get().toInteger()
@@ -22,7 +22,15 @@ android {
         consumerProguardFiles "consumer-rules.pro"
     }
 
-    testOptions { unitTests { includeAndroidResources = true } } // Robolectric
+    testOptions {
+        unitTests {
+            includeAndroidResources = true // Robolectric
+            all {
+                // MockK appends to the bootstrap classpath, which prevents full class data sharing.
+                jvmArgs "-Xshare:off"
+            }
+        }
+    }
 }
 
 dependencies {
