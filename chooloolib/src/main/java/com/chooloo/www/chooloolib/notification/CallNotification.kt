@@ -105,7 +105,7 @@ class CallNotification @Inject constructor(
         refresh()
     }
 
-    override fun onAudioRouteChanged(audioRoute: CallAudiosInteractor.AudioRoute) {
+    override fun onAudioRouteChanged(audioRoute: CallAudiosInteractor.AudioRoute?) {
         refresh()
     }
 

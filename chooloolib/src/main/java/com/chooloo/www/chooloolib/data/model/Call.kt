@@ -14,6 +14,7 @@ import android.telecom.DisconnectCause
 import android.telecom.PhoneAccountHandle
 import android.telecom.PhoneAccountSuggestion
 import androidx.annotation.RequiresApi
+import androidx.core.os.BundleCompat
 import com.chooloo.www.chooloolib.R
 import com.chooloo.www.chooloolib.data.model.Call.State.*
 import com.chooloo.www.chooloolib.util.baseobservable.BaseObservable
@@ -81,6 +82,7 @@ class Call(telecomCall: android.telecom.Call) : BaseObservable<Call.Listener>() 
             if (SDK_INT >= Build.VERSION_CODES.S) {
                 details.state
             } else {
+                @Suppress("DEPRECATION")
                 _call.state
             }
         )
@@ -133,11 +135,21 @@ class Call(telecomCall: android.telecom.Call) : BaseObservable<Call.Listener>() 
         get() = details.accountHandle
 
     val availablePhoneAccounts: List<PhoneAccountHandle>
-        get() = intentExtras?.getParcelableArrayList(AVAILABLE_PHONE_ACCOUNTS) ?: emptyList()
+        // Some Telecom implementations supply only the legacy list, even on Android 10+.
+        @Suppress("DEPRECATION")
+        get() = intentExtras?.let {
+            BundleCompat.getParcelableArrayList(it, AVAILABLE_PHONE_ACCOUNTS, PhoneAccountHandle::class.java)
+        }.orEmpty()
 
     val suggestedPhoneAccounts: List<PhoneAccountSuggestion>
         @RequiresApi(Q)
-        get() = intentExtras?.getParcelableArrayList(EXTRA_SUGGESTED_PHONE_ACCOUNTS) ?: emptyList()
+        get() = intentExtras?.let {
+            BundleCompat.getParcelableArrayList(
+                it,
+                EXTRA_SUGGESTED_PHONE_ACCOUNTS,
+                PhoneAccountSuggestion::class.java,
+            )
+        }.orEmpty()
 
     val intentExtras: Bundle?
         get() = details.intentExtras

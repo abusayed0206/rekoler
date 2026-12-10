@@ -124,7 +124,7 @@ class CallViewState @Inject constructor(
         callAudios.registerListener(this@CallViewState)
         calls.mainCall?.let(::onMainCallChanged) ?: onNoCalls()
         callAudios.isMuted?.let(::onMuteChanged)
-        callAudios.audioRoute?.let(::onAudioRouteChanged)
+        onAudioRouteChanged(callAudios.audioRoute)
     }
 
     // listeners stay registered while hidden so a backgrounded call screen still finishes on onNoCalls
@@ -310,7 +310,7 @@ class CallViewState @Inject constructor(
         _isMuteActivated.value = isMuted
     }
 
-    override fun onAudioRouteChanged(audioRoute: AudioRoute) {
+    override fun onAudioRouteChanged(audioRoute: AudioRoute?) {
         _isSpeakerActivated.value = audioRoute == AudioRoute.SPEAKER
         _isBluetoothActivated.value = audioRoute == AudioRoute.BLUETOOTH
     }

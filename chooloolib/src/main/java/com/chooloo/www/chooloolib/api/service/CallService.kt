@@ -1,11 +1,14 @@
 package com.chooloo.www.chooloolib.api.service
 
-import android.annotation.SuppressLint
 import android.content.Intent
 import android.content.Intent.FLAG_ACTIVITY_NEW_TASK
 import android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP
+import android.os.Build.VERSION.SDK_INT
+import android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE
 import android.telecom.CallAudioState
+import android.telecom.CallEndpoint
 import android.telecom.InCallService
+import androidx.annotation.RequiresApi
 import com.chooloo.www.chooloolib.interactor.callaudio.CallAudiosInteractor
 import com.chooloo.www.chooloolib.interactor.calls.CallsInteractor
 import com.chooloo.www.chooloolib.data.model.Call
@@ -15,7 +18,6 @@ import com.chooloo.www.chooloolib.ui.call.CallActivity
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
-@SuppressLint("NewApi")
 @AndroidEntryPoint
 class CallService : InCallService() {
     @Inject lateinit var callAudios: CallAudiosInteractor
@@ -37,7 +39,10 @@ class CallService : InCallService() {
         callNotification.detach()
         serviceCalls.values.forEach(::removeCall)
         serviceCalls.clear()
-        if (sInstance === this) sInstance = null
+        if (sInstance === this) {
+            sInstance = null
+            callAudios.resetAudioState()
+        }
         super.onDestroy()
     }
 
@@ -66,9 +71,24 @@ class CallService : InCallService() {
         callsInteractor.entryRemoveCall(call)
     }
 
+    @Suppress("OVERRIDE_DEPRECATION")
     override fun onCallAudioStateChanged(audioState: CallAudioState) {
-        super.onCallAudioStateChanged(audioState)
-        callAudios.entryCallAudioStateChanged(audioState)
+        if (SDK_INT < UPSIDE_DOWN_CAKE) callAudios.entryCallAudioStateChanged(audioState)
+    }
+
+    @RequiresApi(UPSIDE_DOWN_CAKE)
+    override fun onCallEndpointChanged(callEndpoint: CallEndpoint) {
+        callAudios.entryCallEndpointChanged(callEndpoint)
+    }
+
+    @RequiresApi(UPSIDE_DOWN_CAKE)
+    override fun onAvailableCallEndpointsChanged(availableEndpoints: List<CallEndpoint>) {
+        callAudios.entryAvailableCallEndpointsChanged(availableEndpoints)
+    }
+
+    @RequiresApi(UPSIDE_DOWN_CAKE)
+    override fun onMuteStateChanged(isMuted: Boolean) {
+        callAudios.entryMuteStateChanged(isMuted)
     }
 
     override fun onBringToForeground(showDialpad: Boolean) {

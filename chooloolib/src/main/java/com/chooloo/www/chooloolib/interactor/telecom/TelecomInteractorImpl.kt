@@ -6,7 +6,6 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.provider.VoicemailContract
 import android.telecom.PhoneAccount
 import android.telecom.TelecomManager
 import android.telephony.TelephonyManager
@@ -56,7 +55,7 @@ class TelecomInteractorImpl @Inject constructor(
     override fun callNumber(number: String, simAccount: SimAccount?) {
         val extras = Bundle()
         simAccount?.phoneAccountHandle?.let {
-            extras.putParcelable(VoicemailContract.EXTRA_PHONE_ACCOUNT_HANDLE, it)
+            extras.putParcelable(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE, it)
         }
         telecomManager.placeCall(CallUtils.getCallURI(number), extras)
     }

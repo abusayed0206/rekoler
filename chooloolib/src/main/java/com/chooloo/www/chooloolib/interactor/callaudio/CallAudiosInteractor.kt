@@ -1,11 +1,14 @@
 package com.chooloo.www.chooloolib.interactor.callaudio
 
+import android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE
 import android.telecom.CallAudioState
 import android.telecom.CallAudioState.ROUTE_BLUETOOTH
 import android.telecom.CallAudioState.ROUTE_EARPIECE
 import android.telecom.CallAudioState.ROUTE_SPEAKER
 import android.telecom.CallAudioState.ROUTE_WIRED_HEADSET
 import android.telecom.CallAudioState.ROUTE_WIRED_OR_EARPIECE
+import android.telecom.CallEndpoint
+import androidx.annotation.RequiresApi
 import androidx.annotation.StringRes
 import com.chooloo.www.chooloolib.R
 import com.chooloo.www.chooloolib.interactor.base.BaseInteractor
@@ -13,7 +16,7 @@ import com.chooloo.www.chooloolib.interactor.base.BaseInteractor
 interface CallAudiosInteractor : BaseInteractor<CallAudiosInteractor.Listener> {
     interface Listener {
         fun onMuteChanged(isMuted: Boolean)
-        fun onAudioRouteChanged(audioRoute: AudioRoute)
+        fun onAudioRouteChanged(audioRoute: AudioRoute?)
     }
 
     var isMuted: Boolean?
@@ -22,6 +25,16 @@ interface CallAudiosInteractor : BaseInteractor<CallAudiosInteractor.Listener> {
     val supportedAudioRoutes: Array<AudioRoute>
 
     fun entryCallAudioStateChanged(audioState: CallAudioState)
+
+    @RequiresApi(UPSIDE_DOWN_CAKE)
+    fun entryCallEndpointChanged(endpoint: CallEndpoint)
+
+    @RequiresApi(UPSIDE_DOWN_CAKE)
+    fun entryAvailableCallEndpointsChanged(endpoints: List<CallEndpoint>)
+
+    fun entryMuteStateChanged(isMuted: Boolean)
+
+    fun resetAudioState()
 
 
     enum class AudioRoute(val route: Int, @StringRes val stringRes: Int) {
