@@ -3,10 +3,10 @@ package com.chooloo.www.chooloolib.ui.call
 import android.net.Uri
 import android.os.Build
 import android.telecom.Call.Details.CAPABILITY_HOLD
+import android.telecom.Call.Details.CAPABILITY_MERGE_CONFERENCE
 import android.telecom.Call.Details.CAPABILITY_MUTE
 import android.telecom.Call.Details.CAPABILITY_SWAP_CONFERENCE
 import android.telecom.PhoneAccountHandle
-import android.telecom.PhoneAccountSuggestion
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
@@ -57,7 +57,7 @@ class CallViewState @Inject constructor(
     CallActions.CallActionsListener {
 
     private val _name = MutableLiveData<String?>()
-    private val _imageRes = MutableLiveData<Int>()
+    private val _imageRes = MutableLiveData<Int?>()
     private val _uiState = MutableLiveData<UIState>(UIState.ACTIVE)
     private val _imageURI = MutableLiveData<Uri?>(null)
     private val _bannerText = MutableLiveData<String?>()
@@ -80,12 +80,11 @@ class CallViewState @Inject constructor(
     private val _showDialpadEvent = MutableLiveEvent()
     private val _askForRouteEvent = MutableLiveEvent()
     private val _showCallManagerEvent = MutableLiveEvent()
-    private val _selectPhoneHandleEvent = MutableDataLiveEvent<List<PhoneAccountHandle>>()
-    private val _selectPhoneSuggestionEvent = MutableDataLiveEvent<List<PhoneAccountSuggestion>>()
+    private val _selectPhoneHandleEvent = MutableDataLiveEvent<Pair<String, List<PhoneAccountHandle>>>()
 
 
     val name = _name as LiveData<String?>
-    val imageRes = _imageRes as LiveData<Int>
+    val imageRes: LiveData<Int?> = _imageRes
     val uiState = _uiState as LiveData<UIState>
     val imageURI = _imageURI as LiveData<Uri?>
     val bannerText = _bannerText as LiveData<String?>
@@ -108,25 +107,24 @@ class CallViewState @Inject constructor(
     val showDialpadEvent = _showDialpadEvent as LiveEvent
     val askForRouteEvent = _askForRouteEvent as LiveEvent
     val showCallManagerEvent = _showCallManagerEvent as LiveEvent
-    val selectPhoneHandleEvent = _selectPhoneHandleEvent as DataLiveEvent<List<PhoneAccountHandle>>
-    val selectPhoneSuggestionEvent =
-        _selectPhoneSuggestionEvent as DataLiveEvent<List<PhoneAccountSuggestion>>
+    val selectPhoneHandleEvent: DataLiveEvent<Pair<String, List<PhoneAccountHandle>>> =
+        _selectPhoneHandleEvent
 
     private var _currentCallId: String? = null
     private var _timerJob: Job? = null
+    private var identityJob: Job? = null
+    private var bannerJob: Job? = null
+    private var displayedCall: Triple<String, String?, Boolean>? = null
+    private var displayedHeldCall: Pair<String, String?>? = null
+    private var accountPrompt: Pair<String, List<PhoneAccountHandle>>? = null
 
 
     override fun attach() {
         calls.registerListener(this@CallViewState)
         callAudios.registerListener(this@CallViewState)
-        calls.mainCall?.let {
-            onCallChanged(it)
-            onMainCallChanged(it)
-            callAudios.isMuted?.let(this@CallViewState::onMuteChanged)
-            callAudios.audioRoute?.let(this@CallViewState::onAudioRouteChanged)
-        }
-
-        _isManageEnabled.value = false
+        calls.mainCall?.let(::onMainCallChanged) ?: onNoCalls()
+        callAudios.isMuted?.let(::onMuteChanged)
+        callAudios.audioRoute?.let(::onAudioRouteChanged)
     }
 
     // listeners stay registered while hidden so a backgrounded call screen still finishes on onNoCalls
@@ -179,7 +177,7 @@ class CallViewState @Inject constructor(
     }
 
     override fun onMuteClick() {
-        callAudios.isMuted = !isMuteActivated.value!!
+        callAudios.isMuted?.let { callAudios.isMuted = !it }
     }
 
     override fun onMergeClick() {
@@ -204,7 +202,7 @@ class CallViewState @Inject constructor(
             if (supportedAudioRoutes.contains(AudioRoute.BLUETOOTH)) {
                 _askForRouteEvent.call()
             } else {
-                isSpeakerOn = !isSpeakerActivated.value!!
+                isSpeakerOn?.let { isSpeakerOn = !it }
             }
         }
     }
@@ -215,42 +213,49 @@ class CallViewState @Inject constructor(
 
 
     override fun onNoCalls() {
+        _currentCallId = null
         onFinish()
     }
 
-    override fun onCallChanged(call: Call) {
-        if (calls.getFirstState(HOLDING)?.id == _currentCallId) {
-            _bannerText.value = null
-        } else if (call.isHolding && _currentCallId != call.id && !call.isInConference) {
-            viewModelScope.launch {
-                _bannerText.value = String.format(
-                    strings.getString(R.string.explain_is_on_hold),
-                    phones.lookupAccount(call.number)?.displayString ?: call.number
+    override fun onCallChanged(call: Call) = Unit
+
+    private fun updateHeldCallBanner(call: Call) {
+        val heldCall = calls.getFirstState(HOLDING)
+            ?.takeIf { it.id != call.id && !it.isInConference }
+        val heldIdentity = heldCall?.let { it.id to it.number }
+        if (heldIdentity == displayedHeldCall) return
+        displayedHeldCall = heldIdentity
+        bannerJob?.cancel()
+        _bannerText.value = null
+        if (heldIdentity != null) {
+            bannerJob = viewModelScope.launch {
+                val number = heldIdentity.second
+                _bannerText.value = strings.getString(R.string.explain_is_on_hold).format(
+                    phones.lookupAccount(number)?.displayString ?: number
                 )
             }
-        } else if (calls.getStateCount(HOLDING) == 0) {
-            _bannerText.value = null
         }
     }
 
     override fun onMainCallChanged(call: Call) {
         _currentCallId = call.id
+        updateHeldCallBanner(call)
+        displayCallTime()
+        _imageRes.value = R.drawable.corporate_fare.takeIf { call.isEnterprise }
 
-        if (call.isEnterprise) {
-            _imageRes.value = R.drawable.corporate_fare
-        }
-
-        if (call.isIncoming) {
-            _uiState.value = UIState.INCOMING
-        }
-
-        if (call.isConference) {
-            _name.value = strings.getString(R.string.conference)
-        } else {
-            viewModelScope.launch {
-                val account = phones.lookupAccount(call.number)
-                account?.photoUri?.let { _imageURI.value = Uri.parse(it) }
-                _name.value = account?.displayString ?: call.number
+        val identity = Triple(call.id, call.number, call.isConference)
+        if (identity != displayedCall) {
+            displayedCall = identity
+            identityJob?.cancel()
+            _imageURI.value = null
+            val number = identity.second
+            _name.value = if (call.isConference) strings.getString(R.string.conference) else number
+            if (!call.isConference) {
+                identityJob = viewModelScope.launch {
+                    val account = phones.lookupAccount(number)
+                    _imageURI.value = account?.photoUri?.let(Uri::parse)
+                    _name.value = account?.displayString ?: number
+                }
             }
         }
 
@@ -258,7 +263,10 @@ class CallViewState @Inject constructor(
         _isManageEnabled.value = call.isConference
         _isHoldEnabled.value = call.isCapable(CAPABILITY_HOLD)
         _isMuteEnabled.value = call.isCapable(CAPABILITY_MUTE)
-        _isSwapEnabled.value = call.isCapable(CAPABILITY_SWAP_CONFERENCE)
+        _isMergeEnabled.value = call.isCapable(CAPABILITY_MERGE_CONFERENCE) ||
+            call.conferenceableCalls.isNotEmpty()
+        _isSwapEnabled.value = call.isCapable(CAPABILITY_SWAP_CONFERENCE) ||
+            (call.isActive && calls.getStateCount(HOLDING) > 0)
         _stateText.value = strings.getString(call.state.stringRes)
 
         when {
@@ -277,15 +285,23 @@ class CallViewState @Inject constructor(
             DISCONNECTED -> _stateTextColor.value =
                 colors.getColor(R.color.on_negative)
 
-            else -> {}
+            else -> _stateTextColor.value = colors.getColor(R.color.on_positive)
         }
 
-        if (call.state == SELECT_PHONE_ACCOUNT && !call.phoneAccountSelected) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                _selectPhoneSuggestionEvent.call(call.suggestedPhoneAccounts)
+        val prompt = if (call.state == SELECT_PHONE_ACCOUNT && !call.phoneAccountSelected) {
+            val suggested = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                call.suggestedPhoneAccounts.map { it.phoneAccountHandle }
             } else {
-                _selectPhoneHandleEvent.call(call.availablePhoneAccounts)
+                emptyList()
             }
+            (suggested + call.availablePhoneAccounts).distinct().takeIf { it.isNotEmpty() }
+                ?.let { call.id to it }
+        } else {
+            null
+        }
+        if (prompt != accountPrompt) {
+            accountPrompt = prompt
+            prompt?.let(_selectPhoneHandleEvent::call)
         }
     }
 
@@ -300,9 +316,8 @@ class CallViewState @Inject constructor(
     }
 
     private fun displayCallTime() {
-        calls.mainCall?.let {
-            _elapsedTime.value = if (it.isStarted) it.durationTimeMilis else null
-        }
+        _elapsedTime.value = calls.mainCall?.takeIf { it.connectTimeMilis > 0 }
+            ?.durationTimeMilis?.coerceAtLeast(0)
     }
 
     fun onManageClick() {
@@ -313,8 +328,11 @@ class CallViewState @Inject constructor(
         callAudios.audioRoute = audioRoute
     }
 
-    fun onPhoneAccountHandleSelected(phoneAccountHandle: PhoneAccountHandle) {
-        calls.mainCall?.selectPhoneAccount(phoneAccountHandle)
+    fun onPhoneAccountHandleSelected(callId: String, phoneAccountHandle: PhoneAccountHandle) {
+        val call = calls.mainCall
+        if (call?.id == callId && call.state == SELECT_PHONE_ACCOUNT && !call.phoneAccountSelected) {
+            call.selectPhoneAccount(phoneAccountHandle)
+        }
     }
 
     enum class UIState {

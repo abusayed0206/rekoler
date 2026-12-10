@@ -55,7 +55,7 @@ class CallActionsAdapter : RecyclerView.Adapter<CallActionsAdapter.ViewHolder>()
         for (callAction in callActions) {
             if (_callActions.contains(callAction)) continue
             _callActions.add(callAction)
-            notifyItemChanged(_callActions.indexOf(callAction))
+            notifyItemInserted(_callActions.lastIndex)
         }
     }
 

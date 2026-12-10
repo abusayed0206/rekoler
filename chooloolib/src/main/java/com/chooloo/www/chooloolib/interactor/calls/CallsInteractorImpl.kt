@@ -1,5 +1,6 @@
 package com.chooloo.www.chooloolib.interactor.calls
 
+import android.telecom.Call.Details.CAPABILITY_SWAP_CONFERENCE
 import com.chooloo.www.chooloolib.data.model.Call
 import com.chooloo.www.chooloolib.data.model.Call.State.*
 import com.chooloo.www.chooloolib.data.model.CallList
@@ -16,15 +17,11 @@ class CallsInteractorImpl @Inject constructor() :
 
     override val mainCall: Call?
         get() {
-            val mainCall = if (_callList.size == 1) {
-                _callList.getIndex(0)
-            } else {
-                _callList.getFirstState(DIALING)
-                    ?: _callList.getFirstState(INCOMING)
-                    ?: _callList.getFirstState(ACTIVE)
-                    ?: _callList.getFirstState(HOLDING)
-            }
-            return mainCall?.parentCall ?: mainCall
+            val calls = _callList.calls.filterNot { it.isInConference }
+            return sequenceOf(INCOMING, DIALING, CONNECTING, SELECT_PHONE_ACCOUNT, PULLING_CALL, ACTIVE, HOLDING)
+                .firstNotNullOfOrNull { state -> calls.firstOrNull { it.state == state } }
+                ?: calls.firstOrNull()
+                ?: _callList.getIndex(0)?.let { it.parentCall ?: it }
         }
 
     override val callsCount: Int
@@ -45,7 +42,13 @@ class CallsInteractorImpl @Inject constructor() :
 
 
     override fun swapCall(callId: String) {
-        _callList[callId]?.swapConference()
+        val call = _callList[callId] ?: return
+        val heldCall = _callList.getState(HOLDING).firstOrNull { !it.isInConference }
+        if (!call.isCapable(CAPABILITY_SWAP_CONFERENCE) && call.isActive && heldCall != null) {
+            heldCall.unHold()
+        } else {
+            call.swapConference()
+        }
     }
 
     override fun mergeCall(callId: String) {
@@ -86,9 +89,15 @@ class CallsInteractorImpl @Inject constructor() :
     override fun onCallChanged(call: Call) {
         invokeListeners { l -> l.onCallChanged(call) }
 
-        val mainCall = mainCall
-        if (mainCall == null || mainCall == call) {
-            invokeListeners { l -> l.onMainCallChanged(call) }
+        publishMainCall()
+    }
+
+    private fun publishMainCall() {
+        val current = mainCall
+        if (current != null) {
+            invokeListeners { it.onMainCallChanged(current) }
+        } else {
+            invokeListeners { it.onNoCalls() }
         }
     }
 
@@ -103,8 +112,6 @@ class CallsInteractorImpl @Inject constructor() :
         _callList.remove(call)
         call.unregisterListener(this)
         call.release()
-        if (_callList.size == 0) {
-            listeners.forEach { l -> l.onNoCalls() }
-        }
+        publishMainCall()
     }
 }

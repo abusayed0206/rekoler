@@ -3,7 +3,7 @@ package com.chooloo.www.chooloolib.data.model
 import java.util.*
 
 class CallList {
-    private var _callsById: HashMap<String, Call> = HashMap()
+    private val _callsById = LinkedHashMap<String, Call>()
 
     // all reads go through synchronized accessors; the rest filter the [calls] snapshot
     val size: Int

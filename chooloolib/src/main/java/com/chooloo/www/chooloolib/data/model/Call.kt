@@ -5,6 +5,8 @@ import android.os.Build
 import android.os.Build.VERSION.SDK_INT
 import android.os.Build.VERSION_CODES.Q
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.telecom.Call.*
 import android.telecom.Call.Details.*
 import android.telecom.Connection
@@ -34,13 +36,29 @@ class Call(telecomCall: android.telecom.Call) : BaseObservable<Call.Listener>() 
     private val _call: android.telecom.Call = telecomCall
     private val _pastStates = mutableListOf(state)
 
+    private val toneHandler by lazy { Handler(Looper.getMainLooper()) }
+    private var tonePlaying = false
+    private val stopTone = Runnable {
+        _call.stopDtmfTone()
+        tonePlaying = false
+    }
+
     private val _callback = object : android.telecom.Call.Callback() {
         override fun onStateChanged(call: android.telecom.Call?, state: Int) {
+            if (state != STATE_ACTIVE) stopKey()
             _pastStates.add(State.fromTelecomState(state))
             invokeListeners { it.onCallChanged(this@Call) }
         }
 
         override fun onDetailsChanged(call: android.telecom.Call?, details: Details?) {
+            invokeListeners { it.onCallChanged(this@Call) }
+        }
+
+        override fun onParentChanged(call: android.telecom.Call?, parent: android.telecom.Call?) {
+            invokeListeners { it.onCallChanged(this@Call) }
+        }
+
+        override fun onChildrenChanged(call: android.telecom.Call?, children: MutableList<android.telecom.Call>?) {
             invokeListeners { it.onCallChanged(this@Call) }
         }
 
@@ -168,7 +186,7 @@ class Call(telecomCall: android.telecom.Call) : BaseObservable<Call.Listener>() 
 
 
     fun answer() {
-        _call.answer(details.videoState)
+        if (isIncoming) _call.answer(details.videoState)
     }
 
     /**
@@ -188,8 +206,17 @@ class Call(telecomCall: android.telecom.Call) : BaseObservable<Call.Listener>() 
     }
 
     fun invokeKey(c: Char) {
+        if (!isActive || c !in "0123456789*#") return
+        stopKey()
         _call.playDtmfTone(c)
-        _call.stopDtmfTone()
+        tonePlaying = true
+        toneHandler.postDelayed(stopTone, DTMF_TONE_MILLIS)
+    }
+
+    private fun stopKey() {
+        if (!tonePlaying) return
+        toneHandler.removeCallbacks(stopTone)
+        stopTone.run()
     }
 
     fun hold() {
@@ -261,6 +288,7 @@ class Call(telecomCall: android.telecom.Call) : BaseObservable<Call.Listener>() 
 
     /** Stops observing the telecom call and drops it from the registry; call once it's removed. */
     fun release() {
+        stopKey()
         sCalls.remove(_call, this)
         _call.unregisterCallback(_callback)
     }
@@ -287,6 +315,7 @@ class Call(telecomCall: android.telecom.Call) : BaseObservable<Call.Listener>() 
     }
 
     companion object {
+        private const val DTMF_TONE_MILLIS = 150L
         private val sIdCounter = AtomicInteger()
         private val sCalls = ConcurrentHashMap<android.telecom.Call, Call>()
 

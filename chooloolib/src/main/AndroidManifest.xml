@@ -8,14 +8,17 @@
         tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
 
     <application>
         <activity
             android:name=".ui.call.CallActivity"
             android:configChanges="screenSize|keyboardHidden"
             android:excludeFromRecents="true"
-            android:exported="true"
+            android:exported="false"
             android:noHistory="true"
+            android:taskAffinity="${applicationId}.incall"
             android:screenOrientation="unspecified"
             android:showOnLockScreen="true">
             <!--            <intent-filter>-->
@@ -49,6 +52,6 @@
             </intent-filter>
         </service>
 
-        <receiver android:name=".receiver.CallBroadcastReceiver" />
+        <receiver android:name=".receiver.CallBroadcastReceiver" android:exported="false" />
     </application>
 </manifest>

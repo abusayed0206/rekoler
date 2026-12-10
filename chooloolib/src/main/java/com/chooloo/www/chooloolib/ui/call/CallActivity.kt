@@ -1,7 +1,8 @@
 package com.chooloo.www.chooloolib.ui.call
 
 import android.annotation.SuppressLint
-import android.os.Build
+import android.content.Intent
+import android.os.Bundle
 import android.text.format.DateUtils
 import android.view.View
 import androidx.activity.viewModels
@@ -35,11 +36,25 @@ class CallActivity : BaseActivity<CallViewState>() {
     @Inject lateinit var animations: AnimationsInteractor
 
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) showRequestedDialpad(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        showRequestedDialpad(intent)
+    }
+
+    private fun showRequestedDialpad(intent: Intent) {
+        if (intent.getBooleanExtra(EXTRA_SHOW_DIALPAD, false)) viewState.onKeypadClick()
+    }
+
     override fun onSetup() {
         screens.showWhenLocked()
 
         viewState.apply {
-            imageRes.observe(this@CallActivity, binding.callImage::setImageResource)
             stateTextColor.observe(this@CallActivity, binding.callStateText::setTextColor)
 
             name.observe(this@CallActivity) {
@@ -47,8 +62,16 @@ class CallActivity : BaseActivity<CallViewState>() {
             }
 
             imageURI.observe(this@CallActivity) {
-                binding.callImage.setImageURI(it)
-                binding.callImage.isVisible = it != null
+                if (it != null) binding.callImage.setImageURI(it)
+                else binding.callImage.setImageResource(viewState.imageRes.value ?: 0)
+                binding.callImage.isVisible = it != null || viewState.imageRes.value != null
+            }
+
+            imageRes.observe(this@CallActivity) {
+                if (imageURI.value == null) {
+                    binding.callImage.setImageResource(it ?: 0)
+                    binding.callImage.isVisible = it != null
+                }
             }
 
             elapsedTime.observe(this@CallActivity) {
@@ -168,22 +191,10 @@ class CallActivity : BaseActivity<CallViewState>() {
             }
 
             selectPhoneHandleEvent.observe(this@CallActivity) {
-                it.ifNew?.let {
-                    dialogs.askForPhoneAccountHandle(it) {
-                        viewState.onPhoneAccountHandleSelected(it)
+                it.ifNew?.let { (callId, accounts) ->
+                    dialogs.askForPhoneAccountHandle(accounts) { account ->
+                        viewState.onPhoneAccountHandleSelected(callId, account)
                         true
-                    }
-                }
-            }
-
-            selectPhoneSuggestionEvent.observe(this@CallActivity) {
-                it.ifNew?.let {
-                    dialogs.askForPhoneAccountSuggestion(it) {
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                            viewState.onPhoneAccountHandleSelected(it.phoneAccountHandle)
-                            return@askForPhoneAccountSuggestion true
-                        }
-                        false
                     }
                 }
             }
@@ -206,7 +217,7 @@ class CallActivity : BaseActivity<CallViewState>() {
             }
         }
 
-        dialpadViewState.char.observe(this@CallActivity, viewState::onCharKey)
+        dialpadViewState.char.observe(this) { it.ifNew?.let(viewState::onCharKey) }
     }
 
     private fun showActiveLayout() {
@@ -218,8 +229,11 @@ class CallActivity : BaseActivity<CallViewState>() {
 
     private fun transitionLayoutTo(constraintRes: Int) {
         if (binding.root.currentState != constraintRes) {
-            binding.root.setTransition(binding.root.currentState, constraintRes)
-            binding.root.transitionToEnd()
+            binding.root.transitionToState(constraintRes)
         }
+    }
+
+    companion object {
+        const val EXTRA_SHOW_DIALPAD = "show_dialpad"
     }
 }

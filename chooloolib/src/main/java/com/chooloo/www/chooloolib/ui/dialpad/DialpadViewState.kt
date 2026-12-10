@@ -7,6 +7,8 @@ import com.chooloo.www.chooloolib.interactor.audio.AudiosInteractor
 import com.chooloo.www.chooloolib.interactor.permission.PermissionsInteractor
 import com.chooloo.www.chooloolib.interactor.preferences.PreferencesInteractor
 import com.chooloo.www.chooloolib.ui.permissioned.PermissionedViewState
+import com.chooloo.www.chooloolib.util.DataLiveEvent
+import com.chooloo.www.chooloolib.util.MutableDataLiveEvent
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 
@@ -19,10 +21,10 @@ open class DialpadViewState @Inject constructor(
 ) :
     PermissionedViewState(permissions) {
 
-    private val _char = MutableLiveData<Char>()
+    private val _char = MutableDataLiveEvent<Char>()
     protected val _text = MutableLiveData("")
 
-    val char = _char as LiveData<Char>
+    val char: DataLiveEvent<Char> = _char
     val text = _text as LiveData<String>
 
     open fun onTextChanged(text: String) {
@@ -30,7 +32,7 @@ open class DialpadViewState @Inject constructor(
     }
 
     open fun onCharClick(char: Char) {
-        _char.value = char
+        _char.call(char)
         if (preferences.isDialpadTones) audios.playToneByChar(char)
         if (preferences.isDialpadVibrate) audios.vibrate(AudiosInteractor.SHORT_VIBRATE_LENGTH)
         onTextChanged((text.value ?: "") + char)

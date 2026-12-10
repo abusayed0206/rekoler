@@ -1,5 +1,6 @@
 package com.chooloo.www.chooloolib.data.model
 
+import android.os.Looper
 import android.telecom.Call.Details
 import android.telecom.Call.Details.DIRECTION_INCOMING
 import android.telecom.Call.Details.DIRECTION_OUTGOING
@@ -13,7 +14,9 @@ import io.mockk.verify
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import java.time.Duration
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33])
@@ -99,6 +102,19 @@ class CallTest {
         callback.captured.onStateChanged(t, android.telecom.Call.STATE_DIALING)
         assertThat(outgoingSeen).isTrue()
         call.release()
+    }
+
+    @Test
+    fun keypadToneStopsAfterDelay() {
+        val telecomCall = telecom()
+        val call = Call(telecomCall)
+
+        call.invokeKey('1')
+        verify { telecomCall.playDtmfTone('1') }
+        verify(exactly = 0) { telecomCall.stopDtmfTone() }
+
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(150))
+        verify(exactly = 1) { telecomCall.stopDtmfTone() }
     }
 
     @Test

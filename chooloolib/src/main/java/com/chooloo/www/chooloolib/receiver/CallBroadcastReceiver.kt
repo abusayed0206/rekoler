@@ -15,11 +15,13 @@ class CallBroadcastReceiver : BroadcastReceiver() {
 
 
     override fun onReceive(context: Context, intent: Intent) {
+        val call = calls.mainCall ?: return
+        if (intent.data?.schemeSpecificPart != call.id) return
         when (intent.action) {
             ACTION_MUTE -> callAudios.isMuted = true
             ACTION_UNMUTE -> callAudios.isMuted = false
-            ACTION_ANSWER -> calls.mainCall?.answer()
-            ACTION_HANGUP -> calls.mainCall?.reject()
+            ACTION_ANSWER -> call.answer()
+            ACTION_HANGUP -> call.reject()
             ACTION_SPEAKER -> callAudios.isSpeakerOn = true
             ACTION_UNSPEAKER -> callAudios.isSpeakerOn = false
         }
