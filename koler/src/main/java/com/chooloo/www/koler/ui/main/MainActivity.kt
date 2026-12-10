@@ -1,11 +1,15 @@
 package com.chooloo.www.koler.ui.main
 
+import android.Manifest.permission.POST_NOTIFICATIONS
 import android.content.Intent
+import android.os.Build
 import android.view.MotionEvent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import androidx.viewpager2.widget.ViewPager2
 import com.chooloo.www.chooloolib.R
+import com.chooloo.www.chooloolib.interactor.permission.PermissionsInteractor
 import com.chooloo.www.chooloolib.interactor.prompt.PromptsInteractor
 import com.chooloo.www.chooloolib.interactor.screen.ScreensInteractor
 import com.chooloo.www.chooloolib.ui.base.BaseActivity
@@ -14,10 +18,12 @@ import com.chooloo.www.chooloolib.ui.dialer.DialerViewState
 import com.chooloo.www.chooloolib.ui.recents.RecentsViewState
 import com.chooloo.www.koler.databinding.MainBinding
 import com.chooloo.www.koler.di.factory.fragment.FragmentFactory
+import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.tabs.TabLayoutMediator
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import com.chooloo.www.chooloolib.di.factory.fragment.FragmentFactory as ChoolooFragmentFactory
+import com.chooloo.www.koler.R as KolerR
 
 @AndroidEntryPoint
 class MainActivity : BaseActivity<MainViewState>() {
@@ -31,7 +37,10 @@ class MainActivity : BaseActivity<MainViewState>() {
     private val _fragments by lazy { listOf(_contactsFragment, _recentsFragment) }
     private val _recentsFragment by lazy { choolooFragmentFactory.getRecentsFragment() }
     private val _contactsFragment by lazy { choolooFragmentFactory.getContactsFragment() }
+    private val requestNotifications =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
+    @Inject lateinit var permissions: PermissionsInteractor
     @Inject lateinit var prompts: PromptsInteractor
     @Inject lateinit var screens: ScreensInteractor
     @Inject lateinit var fragmentFactory: FragmentFactory
@@ -97,9 +106,38 @@ class MainActivity : BaseActivity<MainViewState>() {
         }
     }
 
+    override fun onPostResume() {
+        super.onPostResume()
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            intent.action != Intent.ACTION_MAIN ||
+            !permissions.isDefaultDialer ||
+            permissions.hasSelfPermission(POST_NOTIFICATIONS)
+        ) return
+
+        val onboarding = getSharedPreferences("onboarding", MODE_PRIVATE)
+        if (onboarding.getBoolean(NOTIFICATION_OFFER_SHOWN, false)) return
+
+        // Record the offer itself so dismissing it, or the system dialog, never triggers a retry.
+        onboarding.edit().putBoolean(NOTIFICATION_OFFER_SHOWN, true).apply()
+        Snackbar.make(binding.root, KolerR.string.notification_permission_offer, Snackbar.LENGTH_LONG)
+            .setAnchorView(binding.mainDialpadButton)
+            .setAction(KolerR.string.notification_permission_enable) {
+                if (permissions.isDefaultDialer &&
+                    !permissions.hasSelfPermission(POST_NOTIFICATIONS)
+                ) {
+                    requestNotifications.launch(POST_NOTIFICATIONS)
+                }
+            }
+            .show()
+    }
+
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
         screens.ignoreEditTextFocus(event)
         return super.dispatchTouchEvent(event)
+    }
+
+    private companion object {
+        const val NOTIFICATION_OFFER_SHOWN = "notification_offer_shown"
     }
 }
