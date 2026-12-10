@@ -4,6 +4,11 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      verify-release:
+        description: Assemble both release APKs
+        type: boolean
+        default: false
 
 jobs:
   build:
@@ -20,6 +25,11 @@ jobs:
           cache-read-only: false
       - run: chmod +x gradlew
       - run: ./gradlew assembleDebug testDebugUnitTest lintDebug --console=plain --warning-mode all
+      - name: Verify release builds
+        if: inputs.verify-release
+        run: >-
+          ./gradlew :koler:assembleRelease :kontacts:assembleRelease
+          --console=plain --warning-mode all --stacktrace --no-build-cache
       - uses: actions/upload-artifact@v7
         if: always()
         with:
