@@ -3,9 +3,12 @@ package com.chooloo.www.chooloolib.ui.dialer
 import android.os.Bundle
 import android.telephony.PhoneNumberFormattingTextWatcher
 import android.view.View
+import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_LONG_CLICK
 import androidx.core.view.isVisible
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.commitNow
+import com.chooloo.www.chooloolib.R
 import com.chooloo.www.chooloolib.interactor.telecom.TelecomInteractor
 import com.chooloo.www.chooloolib.ui.contacts.suggestions.ContactsSuggestionsViewState
 import com.chooloo.www.chooloolib.ui.dialpad.DialpadFragment
@@ -25,7 +28,10 @@ class DialerFragment @Inject constructor() : DialpadFragment() {
     override fun onSetup() {
         super.onSetup()
         binding.apply {
-            dialpadButtonCall.isVisible = true
+            key0.setOnLongClickListener { viewState.onLongKeyClick(key0.char) }
+            key1.setOnLongClickListener { viewState.onLongKeyClick(key1.char) }
+            labelLongClick(key0, R.string.dialpad_insert_plus)
+            labelLongClick(key1, R.string.dialpad_1_letters)
 
             dialpadButtonDelete.apply {
                 setOnClickListener {
@@ -34,6 +40,7 @@ class DialerFragment @Inject constructor() : DialpadFragment() {
                 setOnLongClickListener {
                     viewState.onLongDeleteClick()
                 }
+                labelLongClick(this, R.string.dialpad_clear_number)
             }
 
             dialpadButtonAddContact.setOnClickListener {
@@ -46,6 +53,7 @@ class DialerFragment @Inject constructor() : DialpadFragment() {
             }
 
             dialpadEditText.apply {
+                setHint(R.string.dialpad_phone_number)
                 isClickable = true
                 isCursorVisible = true
                 isLongClickable = true
@@ -117,6 +125,12 @@ class DialerFragment @Inject constructor() : DialpadFragment() {
             childFragmentManager.commitNow {
                 add(binding.dialpadSuggestionsContainer.id, _suggestionsFragment)
             }
+        }
+    }
+
+    private fun labelLongClick(view: View, label: Int) {
+        ViewCompat.replaceAccessibilityAction(view, ACTION_LONG_CLICK, getString(label)) { target, _ ->
+            target.performLongClick()
         }
     }
 

@@ -169,6 +169,24 @@
     <string name="pref_value_page_default">@string/pref_value_page_contacts</string>
     <!--endregion-->
 
+    <string name="dialpad_phone_number">Phone number</string>
+    <string name="dialpad_delete_digit">Delete last digit</string>
+    <string name="dialpad_clear_number">Clear number</string>
+    <string name="dialpad_insert_plus">Insert plus sign</string>
+    <string name="dialpad_star">Star</string>
+    <string name="dialpad_pound">Pound</string>
+
+    <string name="recents_type_outgoing">Outgoing call</string>
+    <string name="recents_type_missed">Missed call</string>
+    <string name="recents_type_rejected">Declined call</string>
+    <string name="recents_type_blocked">Blocked call</string>
+    <string name="recents_unknown_caller">Unknown caller</string>
+    <string name="recents_type_and_time">%1$s · %2$s</string>
+    <plurals name="recents_group_summary">
+        <item quantity="one">%1$d call · Latest: %2$s</item>
+        <item quantity="other">%1$d calls · Latest: %2$s</item>
+    </plurals>
+
     <!--region dialpad letters-->
     <string name="dialpad_0_letters">+</string>
     <string name="dialpad_1_letters">Voicemail</string>

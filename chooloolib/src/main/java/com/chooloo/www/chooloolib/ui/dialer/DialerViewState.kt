@@ -43,7 +43,7 @@ class DialerViewState @Inject constructor(
     val callNumberEvent = _callNumberEvent as DataLiveEvent<String>
 
 
-    override fun onLongKeyClick(char: Char) = when (char) {
+    fun onLongKeyClick(char: Char) = when (char) {
         '0' -> {
             onTextChanged(text.value + "+")
             true
@@ -52,7 +52,7 @@ class DialerViewState @Inject constructor(
             _callVoicemailEvent.call()
             true
         }
-        else -> super.onLongKeyClick(char)
+        else -> false
     }
 
     override fun onTextChanged(text: String) {

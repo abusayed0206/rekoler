@@ -29,7 +29,7 @@ class RecentsAdapterTest {
     private val holder = mockk<ListItemHolder>(relaxed = true)
     private val scope = CoroutineScope(Dispatchers.Unconfined)
     private val adapter = RecentsAdapter(
-        mockk(relaxed = true), phones, mockk(relaxed = true), drawables, scope, scope,
+        mockk(relaxed = true), phones, drawables, scope, scope,
         ApplicationProvider.getApplicationContext<Context>()
     )
 
@@ -51,5 +51,11 @@ class RecentsAdapterTest {
         bind(cachedName = "John Doe")
         verify { holder.imageInitials = "JD" }
         verify(exactly = 0) { holder.setImageIcon(any<android.graphics.drawable.Drawable>()) }
+    }
+
+    @Test
+    fun captionShowsCallTypeAsText() {
+        bind(cachedName = null)
+        verify { holder.captionText = match { it?.startsWith("Incoming Call · ") == true } }
     }
 }

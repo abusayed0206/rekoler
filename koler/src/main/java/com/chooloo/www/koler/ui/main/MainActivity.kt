@@ -5,15 +5,16 @@ import android.view.MotionEvent
 import androidx.activity.viewModels
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import androidx.viewpager2.widget.ViewPager2
+import com.chooloo.www.chooloolib.R
 import com.chooloo.www.chooloolib.interactor.prompt.PromptsInteractor
 import com.chooloo.www.chooloolib.interactor.screen.ScreensInteractor
 import com.chooloo.www.chooloolib.ui.base.BaseActivity
 import com.chooloo.www.chooloolib.ui.contacts.ContactsViewState
 import com.chooloo.www.chooloolib.ui.dialer.DialerViewState
 import com.chooloo.www.chooloolib.ui.recents.RecentsViewState
-import com.chooloo.www.koler.R
 import com.chooloo.www.koler.databinding.MainBinding
 import com.chooloo.www.koler.di.factory.fragment.FragmentFactory
+import com.google.android.material.tabs.TabLayoutMediator
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import com.chooloo.www.chooloolib.di.factory.fragment.FragmentFactory as ChoolooFragmentFactory
@@ -41,9 +42,6 @@ class MainActivity : BaseActivity<MainViewState>() {
         screens.disableKeyboard()
 
         binding.apply {
-            mainTabs.viewPager = mainViewPager
-            mainTabs.setHeadersResList(arrayOf(com.chooloo.www.chooloolib.R.string.contacts, com.chooloo.www.chooloolib.R.string.recents))
-
             mainMenuButton.setOnClickListener {
                 viewState.onMenuClick()
             }
@@ -52,19 +50,22 @@ class MainActivity : BaseActivity<MainViewState>() {
                 viewState.onDialpadFabClick()
             }
 
+            mainSearchBar.hint = getString(R.string.hint_search_items)
+            mainSearchBar.editText?.minimumHeight = mainSearchBar.minimumHeight
             mainSearchBar.setOnTextChangedListener { st ->
                 contactsViewState.onFilterChanged(st)
                 recentsViewState.onFilterChanged(st)
-            }
-
-            mainSearchBar.editText?.setOnFocusChangeListener { _, hasFocus ->
-                viewState.onSearchFocusChange(hasFocus)
             }
 
             mainViewPager.adapter = object : FragmentStateAdapter(this@MainActivity) {
                 override fun getItemCount() = _fragments.size
                 override fun createFragment(position: Int) = _fragments[position]
             }
+
+            val tabTitles = intArrayOf(R.string.contacts, R.string.recents)
+            TabLayoutMediator(mainTabs, mainViewPager) { tab, position ->
+                tab.setText(tabTitles[position])
+            }.attach()
 
             mainViewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
                 override fun onPageSelected(position: Int) {
@@ -75,20 +76,8 @@ class MainActivity : BaseActivity<MainViewState>() {
         }
 
         viewState.apply {
-            searchText.observe(this@MainActivity) {
-                binding.mainSearchBar.text = it
-            }
-
-            searchHint.observe(this@MainActivity) {
-                binding.mainSearchBar.hint = it.toString()
-            }
-
             currentPageIndex.observe(this@MainActivity) {
                 binding.mainViewPager.currentItem = it
-            }
-
-            isSearching.observe(this@MainActivity) {
-                if (it) binding.root.transitionToState(R.id.constraint_set_main_collapsed)
             }
 
             showMenuEvent.observe(this@MainActivity) { ev ->

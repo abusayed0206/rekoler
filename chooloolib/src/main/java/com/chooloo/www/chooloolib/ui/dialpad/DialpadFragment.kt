@@ -5,7 +5,6 @@ import androidx.core.view.isVisible
 import androidx.fragment.app.activityViewModels
 import com.chooloo.www.chooloolib.databinding.DialpadBinding
 import com.chooloo.www.chooloolib.interactor.animation.AnimationsInteractor
-import com.chooloo.www.chooloolib.ui.base.BaseFragment
 import com.chooloo.www.chooloolib.ui.permissioned.PermissionedFragment
 import com.chooloo.www.chooloolib.ui.widgets.DialpadKey
 import com.chooloo.www.chooloolib.ui.widgets.TextContextMenuItemListener
@@ -51,24 +50,6 @@ open class DialpadFragment @Inject constructor() : PermissionedFragment<DialpadV
                     key9.setOnClickListener(it)
                     keyHex.setOnClickListener(it)
                     keyStar.setOnClickListener(it)
-                }
-
-            View.OnLongClickListener {
-                viewState.onLongKeyClick((it as DialpadKey).char)
-            }
-                .also {
-                    key0.setOnLongClickListener(it)
-                    key1.setOnLongClickListener(it)
-                    key2.setOnLongClickListener(it)
-                    key3.setOnLongClickListener(it)
-                    key4.setOnLongClickListener(it)
-                    key5.setOnLongClickListener(it)
-                    key6.setOnLongClickListener(it)
-                    key7.setOnLongClickListener(it)
-                    key8.setOnLongClickListener(it)
-                    key9.setOnLongClickListener(it)
-                    keyHex.setOnLongClickListener(it)
-                    keyStar.setOnLongClickListener(it)
                 }
         }
 

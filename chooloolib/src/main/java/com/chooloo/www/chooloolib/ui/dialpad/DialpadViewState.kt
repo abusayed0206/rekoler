@@ -36,8 +36,6 @@ open class DialpadViewState @Inject constructor(
         onTextChanged((text.value ?: "") + char)
     }
 
-    open fun onLongKeyClick(char: Char) = true
-
     open fun onTextPasted() {
         val item = clipboardManager.primaryClip?.getItemAt(0)
         val text = item?.text.toString().replace(Regex("[^+#*0-9]"), "")

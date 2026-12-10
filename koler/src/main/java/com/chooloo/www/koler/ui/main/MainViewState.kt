@@ -5,36 +5,27 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.chooloo.www.chooloolib.interactor.permission.PermissionsInteractor
 import com.chooloo.www.chooloolib.interactor.preferences.PreferencesInteractor
-import com.chooloo.www.chooloolib.interactor.string.StringsInteractor
 import com.chooloo.www.chooloolib.ui.base.BaseViewState
 import com.chooloo.www.chooloolib.util.DataLiveEvent
 import com.chooloo.www.chooloolib.util.LiveEvent
 import com.chooloo.www.chooloolib.util.MutableDataLiveEvent
 import com.chooloo.www.chooloolib.util.MutableLiveEvent
 import com.chooloo.www.chooloolib.util.PhoneNumberUtils
-import com.chooloo.www.koler.R
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 
 @HiltViewModel
 class MainViewState @Inject constructor(
-    private val strings: StringsInteractor,
     private val permissions: PermissionsInteractor,
     private val preferences: PreferencesInteractor,
 ) :
     BaseViewState() {
 
-    private val _searchText = MutableLiveData<String?>()
-    private val _searchHint = MutableLiveData<String?>()
     private val _currentPageIndex = MutableLiveData(0)
-    private val _isSearching = MutableLiveData(false)
     private val _showMenuEvent = MutableLiveEvent()
     private val _showDialerEvent = MutableDataLiveEvent<String>()
 
-    val searchText = _searchText as LiveData<String?>
-    val searchHint = _searchHint as LiveData<String?>
     val currentPageIndex = _currentPageIndex as LiveData<Int>
-    val isSearching = _isSearching as LiveData<Boolean>
     val showMenuEvent = _showMenuEvent as LiveEvent
     val showDialerEvent = _showDialerEvent as DataLiveEvent<String>
 
@@ -43,7 +34,6 @@ class MainViewState @Inject constructor(
         super.attach()
         permissions.checkDefaultDialer {}
         _currentPageIndex.value = preferences.defaultPage.index
-        _searchHint.value = strings.getString(com.chooloo.www.chooloolib.R.string.hint_search_items)
     }
 
     fun onMenuClick() {
@@ -61,11 +51,6 @@ class MainViewState @Inject constructor(
         } catch (e: Exception) {
             onError(com.chooloo.www.chooloolib.R.string.error_couldnt_get_number_from_intent)
         }
-    }
-
-    fun onSearchFocusChange(isFocus: Boolean) {
-        _isSearching.value = isFocus
-        _searchHint.value = if (isFocus) "" else strings.getString(com.chooloo.www.chooloolib.R.string.hint_search_items)
     }
 
     fun onPageSelected(pageIndex: Int) {
