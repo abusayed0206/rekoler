@@ -20,13 +20,14 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v5
+        id: gradle-setup
         with:
           # default is read-only off the default branch; all work happens on feature branches
           cache-read-only: false
       - run: chmod +x gradlew
       - run: ./gradlew assembleDebug testDebugUnitTest lintDebug --console=plain --warning-mode all
       - name: Verify release builds
-        if: inputs.verify-release
+        if: ${{ !cancelled() && inputs.verify-release && steps.gradle-setup.outcome == 'success' }}
         run: >-
           ./gradlew :koler:assembleRelease :kontacts:assembleRelease
           --console=plain --warning-mode all --stacktrace --no-build-cache
