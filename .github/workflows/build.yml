@@ -22,8 +22,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
         id: gradle-setup
         with:
-          # default is read-only off the default branch; all work happens on feature branches
-          cache-read-only: false
+          # Push and PR runs populate the cache; manual checks reuse it.
+          cache-read-only: ${{ github.event_name == 'workflow_dispatch' }}
       - run: chmod +x gradlew
       - run: ./gradlew assembleDebug testDebugUnitTest lintDebug --console=plain --warning-mode all
       - name: Verify release builds
