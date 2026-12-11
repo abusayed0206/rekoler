@@ -6,9 +6,21 @@
 
 <p align="center"><b>Another phone app revived.</b></p>
 
-Rekoler is a free and open source Android dialer, revived from
-[Koler](https://github.com/Chooloo/koler) by Chooloo. The original project went
-quiet; Rekoler picks it up, modernises it and keeps it libre under the GPL-3.0.
+> [!NOTE]
+> **The original Koler is active again.**
+>
+> I love Koler. It is the clean, simple dialer I always wanted, and when it
+> looked unmaintained I wanted it to continue, so I started working on this
+> fork. I did not check the original repository's recent activity before I
+> started. Only now have I noticed that
+> [Koler](https://github.com/Chooloo/koler) is alive again: its maintainer
+> released [v1.7.0](https://github.com/Chooloo/koler/releases/tag/v1.7.0) in
+> November 2026 and is actively shipping fixes and features. If you want a
+> maintained dialer, use Koler.
+
+Rekoler is a free and open source Android dialer forked from
+[Koler](https://github.com/Chooloo/koler) by Chooloo. It modernises the UI and
+toolchain and stays libre under the GPL-3.0.
 
 > **Alpha.** This is early software. Test it before you make it your default
 > phone app, and keep your stock dialer installed.
