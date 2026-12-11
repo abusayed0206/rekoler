@@ -2,11 +2,12 @@ package com.chooloo.www.chooloolib.adapter
 
 import android.content.Context
 import android.net.Uri
+import android.text.format.DateUtils
 import android.view.View
 import android.view.ViewGroup
-import androidx.constraintlayout.widget.ConstraintLayout
+import android.widget.TextView
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.view.ViewCompat
-import androidx.core.view.updateLayoutParams
 import com.chooloo.www.chooloolib.R
 import com.chooloo.www.chooloolib.data.model.ListData
 import com.chooloo.www.chooloolib.data.model.RecentAccount
@@ -15,7 +16,9 @@ import com.chooloo.www.chooloolib.di.module.MainScope
 import com.chooloo.www.chooloolib.interactor.animation.AnimationsInteractor
 import com.chooloo.www.chooloolib.interactor.drawable.DrawablesInteractor
 import com.chooloo.www.chooloolib.interactor.phoneaccounts.PhonesInteractor
+import com.chooloo.www.chooloolib.ui.list.LetterAvatar
 import com.chooloo.www.chooloolib.ui.widgets.listitemholder.ListItemHolder
+import com.chooloo.www.chooloolib.util.getAttrColor
 import com.chooloo.www.chooloolib.util.getHoursString
 import com.chooloo.www.chooloolib.util.initials
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -23,8 +26,13 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.Calendar
+import java.util.Date
+import java.util.TimeZone
 import java.util.WeakHashMap
+import java.util.concurrent.TimeUnit
 import javax.inject.Inject
+import com.google.android.material.R as MaterialR
 
 class RecentsAdapter @Inject constructor(
     animations: AnimationsInteractor,
@@ -47,18 +55,8 @@ class RecentsAdapter @Inject constructor(
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
         super.onCreateViewHolder(parent, viewType).apply {
-            itemView.findViewById<View>(R.id.list_item_initials)
-                .importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             ViewCompat.setAccessibilityHeading(itemView.findViewById(R.id.list_item_header), true)
             ViewCompat.setScreenReaderFocusable(itemView.findViewById(R.id.list_item_main_layout), true)
-            for (id in intArrayOf(R.id.list_item_title, R.id.list_item_caption)) {
-                itemView.findViewById<View>(id).updateLayoutParams<ConstraintLayout.LayoutParams> {
-                    endToEnd = ConstraintLayout.LayoutParams.PARENT_ID
-                    constrainedWidth = true
-                    horizontalBias = 0f
-                    marginEnd = itemView.resources.getDimensionPixelSize(R.dimen.default_spacing_medium)
-                }
-            }
         }
 
     override fun onBindListItem(
@@ -69,17 +67,7 @@ class RecentsAdapter @Inject constructor(
         listItemHolder.apply {
             accountLookups.remove(this)?.cancel()
             val date = context.getHoursString(item.date)
-            val typeLabel = when (item.type) {
-                RecentAccount.TYPE_INCOMING -> R.string.call_status_incoming
-                RecentAccount.TYPE_OUTGOING -> R.string.recents_type_outgoing
-                RecentAccount.TYPE_MISSED -> R.string.recents_type_missed
-                RecentAccount.TYPE_REJECTED -> R.string.recents_type_rejected
-                RecentAccount.TYPE_BLOCKED -> R.string.recents_type_blocked
-                RecentAccount.TYPE_VOICEMAIL -> R.string.dialpad_1_letters
-                else -> R.string.call_status_unknown
-            }
-
-            val summary = context.getString(R.string.recents_type_and_time, context.getString(typeLabel), date)
+            val summary = context.getString(R.string.recents_type_and_time, context.getString(typeLabel(item.type)), date)
             captionText = if (item.groupCount > 1) {
                 context.resources.getQuantityString(
                     R.plurals.recents_group_summary, item.groupCount, item.groupCount, summary
@@ -97,6 +85,11 @@ class RecentsAdapter @Inject constructor(
                 imageInitials = cachedName.initials()
             }
 
+            // a hidden or private number cannot be called back
+            isRightButtonVisible = isCallable(item.number)
+            setRightButtonIcon(R.drawable.call)
+            decorate(this, item, titleText)
+
             accountLookups[this] = mainScope.launch {
                 val account = withContext(ioScope.coroutineContext.minusKey(Job)) {
                     phones.lookupAccount(item.number)
@@ -104,8 +97,26 @@ class RecentsAdapter @Inject constructor(
                 val name = account.name?.takeIf { it.isNotBlank() } ?: cachedName ?: return@launch
                 titleText = name
                 imageInitials = name.initials()
+                decorate(this@apply, item, name)
                 setImageUri(account.photoUri?.let(Uri::parse))
             }
+        }
+    }
+
+    /** Call-type icon and colour, avatar tint and the call-back label. */
+    private fun decorate(holder: ListItemHolder, item: RecentAccount, name: String?) {
+        val root = holder.itemView
+        val viewContext = root.context
+        root.findViewById<TextView>(R.id.list_item_initials)?.let { LetterAvatar.tint(it, item.cachedName ?: name) }
+        root.findViewById<View>(R.id.list_item_right_button)?.contentDescription =
+            viewContext.getString(R.string.content_description_call_back, name)
+        root.findViewById<TextView>(R.id.list_item_caption)?.let { caption ->
+            val icon = AppCompatResources.getDrawable(viewContext, typeIcon(item.type))?.mutate()?.apply {
+                setTint(viewContext.getAttrColor(typeColorAttr(item.type)))
+                val size = caption.lineHeight
+                setBounds(0, 0, size, size)
+            }
+            caption.setCompoundDrawablesRelative(icon, null, null, null)
         }
     }
 
@@ -114,6 +125,65 @@ class RecentsAdapter @Inject constructor(
         super.onViewRecycled(holder)
     }
 
-    override fun convertDataToListData(items: List<RecentAccount>) =
-        ListData.fromRecents(items, groupSimilar)
+    override fun convertDataToListData(items: List<RecentAccount>): ListData<RecentAccount> {
+        val recents = ListData.fromRecents(items, groupSimilar).items
+        val now = System.currentTimeMillis()
+        return ListData(recents, recents.groupingBy { dayHeader(context, it.date, now) }.eachCount())
+    }
+
+    companion object {
+        fun typeLabel(type: Int) = when (type) {
+            RecentAccount.TYPE_INCOMING -> R.string.call_status_incoming
+            RecentAccount.TYPE_OUTGOING -> R.string.recents_type_outgoing
+            RecentAccount.TYPE_MISSED -> R.string.recents_type_missed
+            RecentAccount.TYPE_REJECTED -> R.string.recents_type_rejected
+            RecentAccount.TYPE_BLOCKED -> R.string.recents_type_blocked
+            RecentAccount.TYPE_VOICEMAIL -> R.string.dialpad_1_letters
+            else -> R.string.call_status_unknown
+        }
+
+        fun typeIcon(type: Int) = when (type) {
+            RecentAccount.TYPE_INCOMING -> R.drawable.call_received
+            RecentAccount.TYPE_OUTGOING -> R.drawable.call_made
+            RecentAccount.TYPE_MISSED, RecentAccount.TYPE_REJECTED -> R.drawable.call_missed
+            RecentAccount.TYPE_BLOCKED -> R.drawable.block
+            RecentAccount.TYPE_VOICEMAIL -> R.drawable.voicemail
+            else -> R.drawable.call
+        }
+
+        fun typeColorAttr(type: Int) = when (type) {
+            RecentAccount.TYPE_MISSED, RecentAccount.TYPE_REJECTED -> MaterialR.attr.colorError
+            RecentAccount.TYPE_INCOMING -> MaterialR.attr.colorPrimary
+            RecentAccount.TYPE_OUTGOING -> MaterialR.attr.colorTertiary
+            else -> MaterialR.attr.colorOnSurfaceVariant
+        }
+
+        /** Call log numbers for private/unknown callers are blank or negative presentation codes. */
+        fun isCallable(number: String?) = !number.isNullOrBlank() && !number.startsWith("-")
+
+        /** Whole calendar days from [time] back to [now] in [zone]; 0 is today, 1 yesterday. */
+        fun daysAgo(time: Long, now: Long, zone: TimeZone = TimeZone.getDefault()): Long =
+            TimeUnit.MILLISECONDS.toDays(now + zone.getOffset(now)) -
+                TimeUnit.MILLISECONDS.toDays(time + zone.getOffset(time))
+
+        fun dayHeader(context: Context, date: Date, now: Long): String =
+            when (daysAgo(date.time, now)) {
+                0L -> context.getString(R.string.recents_header_today)
+                1L -> context.getString(R.string.recents_header_yesterday)
+                else -> {
+                    val sameYear = Calendar.getInstance().run {
+                        timeInMillis = now
+                        val year = get(Calendar.YEAR)
+                        timeInMillis = date.time
+                        get(Calendar.YEAR) == year
+                    }
+                    DateUtils.formatDateTime(
+                        context, date.time,
+                        DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_ABBREV_WEEKDAY or
+                            DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH or
+                            if (sameYear) DateUtils.FORMAT_NO_YEAR else DateUtils.FORMAT_SHOW_YEAR
+                    )
+                }
+            }
+    }
 }

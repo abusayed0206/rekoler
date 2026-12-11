@@ -188,6 +188,9 @@
     <string name="recents_type_blocked">Blocked call</string>
     <string name="recents_unknown_caller">Unknown caller</string>
     <string name="favorites">Favorites</string>
+    <string name="recents_header_today">Today</string>
+    <string name="recents_header_yesterday">Yesterday</string>
+    <string name="content_description_call_back">Call back %1$s</string>
     <string name="recents_type_and_time">%1$s · %2$s</string>
     <plurals name="recents_group_summary">
         <item quantity="one">%1$d call · Latest: %2$s</item>
