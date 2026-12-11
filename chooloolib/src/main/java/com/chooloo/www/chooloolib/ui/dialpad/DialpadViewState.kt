@@ -14,7 +14,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 open class DialpadViewState @Inject constructor(
-    permissions: PermissionsInteractor,
+    private val permissions: PermissionsInteractor,
     private val audios: AudiosInteractor,
     private val preferences: PreferencesInteractor,
     private val clipboardManager: ClipboardManager,
@@ -44,4 +44,3 @@ open class DialpadViewState @Inject constructor(
         onTextChanged(text)
     }
 }
-

@@ -179,6 +179,7 @@
     <string name="dialpad_delete_digit">Delete last digit</string>
     <string name="dialpad_clear_number">Clear number</string>
     <string name="dialpad_insert_plus">Insert plus sign</string>
+    <string name="dialpad_choose_sim">Choose SIM card</string>
     <string name="dialpad_star">Star</string>
     <string name="dialpad_pound">Pound</string>
 

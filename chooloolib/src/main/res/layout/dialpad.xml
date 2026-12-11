@@ -9,7 +9,7 @@
     <ScrollView
         android:id="@+id/dialpad_suggestions_scroll_view"
         android:layout_width="match_parent"
-        android:layout_height="100dp"
+        android:layout_height="140dp"
         android:visibility="gone"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -21,134 +21,161 @@
             android:layout_height="wrap_content" />
     </ScrollView>
 
-    <com.chooloo.www.chooloolib.ui.widgets.DialpadEditText
-        android:id="@+id/dialpad_edit_text"
-        style="@style/Chooloo.Text.Headline"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/default_spacing_big"
-        android:layout_marginEnd="@dimen/default_spacing_big"
-        android:layout_marginBottom="@dimen/default_spacing_small"
-        android:minHeight="48dp"
-        app:layout_constraintBottom_toTopOf="@id/dialpad_keys_layout"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/dialpad_suggestions_scroll_view"
-        tools:text="01231293" />
-
-    <TableLayout
-        android:id="@+id/dialpad_keys_layout"
+    <LinearLayout
+        android:id="@+id/dialpad_number_row"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/default_spacing_big"
-        android:layout_marginTop="@dimen/default_spacing_big"
+        android:layout_marginTop="@dimen/default_spacing_small"
         android:layout_marginEnd="@dimen/default_spacing_big"
-        android:layout_marginBottom="@dimen/default_spacing"
-        android:layoutDirection="ltr"
-        android:stretchColumns="*"
-        app:layout_constraintBottom_toTopOf="@id/dialpad_button_call"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent">
-
-        <TableRow>
-
-            <com.chooloo.www.chooloolib.ui.widgets.DialpadKey
-                android:id="@+id/key_1"
-                app:digit="1" />
-
-            <com.chooloo.www.chooloolib.ui.widgets.DialpadKey
-                android:id="@+id/key_2"
-                app:digit="2" />
-
-            <com.chooloo.www.chooloolib.ui.widgets.DialpadKey
-                android:id="@+id/key_3"
-                app:digit="3" />
-        </TableRow>
-
-        <TableRow>
-
-            <com.chooloo.www.chooloolib.ui.widgets.DialpadKey
-                android:id="@+id/key_4"
-                app:digit="4" />
-
-            <com.chooloo.www.chooloolib.ui.widgets.DialpadKey
-                android:id="@+id/key_5"
-                app:digit="5" />
-
-            <com.chooloo.www.chooloolib.ui.widgets.DialpadKey
-                android:id="@+id/key_6"
-                app:digit="6" />
-        </TableRow>
-
-        <TableRow>
-
-            <com.chooloo.www.chooloolib.ui.widgets.DialpadKey
-                android:id="@+id/key_7"
-                app:digit="7" />
-
-            <com.chooloo.www.chooloolib.ui.widgets.DialpadKey
-                android:id="@+id/key_8"
-                app:digit="8" />
-
-            <com.chooloo.www.chooloolib.ui.widgets.DialpadKey
-                android:id="@+id/key_9"
-                app:digit="9" />
-        </TableRow>
-
-        <TableRow>
-
-            <com.chooloo.www.chooloolib.ui.widgets.DialpadKey
-                android:id="@+id/key_star"
-                app:digit="*" />
-
-            <com.chooloo.www.chooloolib.ui.widgets.DialpadKey
-                android:id="@+id/key_0"
-                app:digit="0" />
-
-            <com.chooloo.www.chooloolib.ui.widgets.DialpadKey
-                android:id="@+id/key_hex"
-                app:digit="#" />
-        </TableRow>
-    </TableLayout>
-
-    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
-        android:id="@+id/dialpad_button_call"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_margin="@dimen/default_spacing"
-        android:text="@string/action_call"
-        app:layout_constraintBottom_toBottomOf="parent"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:icon="@drawable/call" />
+        app:layout_constraintTop_toBottomOf="@id/dialpad_suggestions_scroll_view">
 
-    <com.chooloo.www.chooloolib.ui.widgets.IconButton
-        android:id="@+id/dialpad_button_delete"
-        style="@style/Chooloo.Button.Secondary.Icon"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:contentDescription="@string/dialpad_delete_digit"
-        android:padding="12dp"
-        android:visibility="gone"
-        app:icon="@drawable/backspace"
-        app:layout_constraintBottom_toBottomOf="@id/dialpad_button_call"
+        <com.chooloo.www.chooloolib.ui.widgets.DialpadEditText
+            android:id="@+id/dialpad_edit_text"
+            style="@style/Chooloo.Dialpad.NumberField"
+            android:layout_width="0dp"
+            android:layout_marginEnd="@dimen/default_spacing_small"
+            android:layout_weight="1"
+            app:autoSizeMaxTextSize="32sp"
+            app:autoSizeMinTextSize="18sp"
+            app:autoSizeStepGranularity="2sp"
+            app:autoSizeTextType="uniform"
+            tools:text="01231293" />
+
+        <com.chooloo.www.chooloolib.ui.widgets.IconButton
+            android:id="@+id/dialpad_button_sim"
+            style="@style/Chooloo.Dialpad.IconButton"
+            android:contentDescription="@string/dialpad_choose_sim"
+            android:visibility="gone"
+            app:icon="@drawable/sim_card"
+            tools:visibility="visible" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/dialpad_keys_layout"
+        style="@style/Chooloo.Dialpad.KeyRow"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toEndOf="@id/dialpad_button_call"
-        app:layout_constraintTop_toTopOf="@id/dialpad_button_call"
-        tools:visibility="visible" />
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/dialpad_number_row">
+
+        <com.chooloo.www.chooloolib.ui.widgets.DialpadKey
+            android:id="@+id/key_1"
+            style="@style/Chooloo.Dialpad.Key"
+            app:digit="1" />
+
+        <com.chooloo.www.chooloolib.ui.widgets.DialpadKey
+            android:id="@+id/key_2"
+            style="@style/Chooloo.Dialpad.Key"
+            app:digit="2" />
+
+        <com.chooloo.www.chooloolib.ui.widgets.DialpadKey
+            android:id="@+id/key_3"
+            style="@style/Chooloo.Dialpad.Key"
+            app:digit="3" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/dialpad_keys_layout_2"
+        style="@style/Chooloo.Dialpad.KeyRow"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/dialpad_keys_layout">
+
+        <com.chooloo.www.chooloolib.ui.widgets.DialpadKey
+            android:id="@+id/key_4"
+            style="@style/Chooloo.Dialpad.Key"
+            app:digit="4" />
+
+        <com.chooloo.www.chooloolib.ui.widgets.DialpadKey
+            android:id="@+id/key_5"
+            style="@style/Chooloo.Dialpad.Key"
+            app:digit="5" />
+
+        <com.chooloo.www.chooloolib.ui.widgets.DialpadKey
+            android:id="@+id/key_6"
+            style="@style/Chooloo.Dialpad.Key"
+            app:digit="6" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/dialpad_keys_layout_3"
+        style="@style/Chooloo.Dialpad.KeyRow"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/dialpad_keys_layout_2">
+
+        <com.chooloo.www.chooloolib.ui.widgets.DialpadKey
+            android:id="@+id/key_7"
+            style="@style/Chooloo.Dialpad.Key"
+            app:digit="7" />
+
+        <com.chooloo.www.chooloolib.ui.widgets.DialpadKey
+            android:id="@+id/key_8"
+            style="@style/Chooloo.Dialpad.Key"
+            app:digit="8" />
+
+        <com.chooloo.www.chooloolib.ui.widgets.DialpadKey
+            android:id="@+id/key_9"
+            style="@style/Chooloo.Dialpad.Key"
+            app:digit="9" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/dialpad_keys_layout_4"
+        style="@style/Chooloo.Dialpad.KeyRow"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/dialpad_keys_layout_3">
+
+        <com.chooloo.www.chooloolib.ui.widgets.DialpadKey
+            android:id="@+id/key_star"
+            style="@style/Chooloo.Dialpad.Key"
+            app:digit="*" />
+
+        <com.chooloo.www.chooloolib.ui.widgets.DialpadKey
+            android:id="@+id/key_0"
+            style="@style/Chooloo.Dialpad.Key"
+            app:digit="0" />
+
+        <com.chooloo.www.chooloolib.ui.widgets.DialpadKey
+            android:id="@+id/key_hex"
+            style="@style/Chooloo.Dialpad.Key"
+            app:digit="#" />
+    </LinearLayout>
+
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/dialpad_button_call"
+        style="@style/Chooloo.Dialpad.CallButton"
+        android:layout_marginTop="@dimen/default_spacing_small"
+        android:contentDescription="@string/content_description_call"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/dialpad_keys_layout_4"
+        app:srcCompat="@drawable/call" />
 
     <com.chooloo.www.chooloolib.ui.widgets.IconButton
         android:id="@+id/dialpad_button_add_contact"
-        style="@style/Chooloo.Button.Secondary.Icon"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
+        style="@style/Chooloo.Dialpad.IconButton"
         android:contentDescription="@string/content_description_add_contact"
-        android:padding="12dp"
         android:visibility="gone"
         app:icon="@drawable/person_add"
         app:layout_constraintBottom_toBottomOf="@id/dialpad_button_call"
         app:layout_constraintEnd_toStartOf="@id/dialpad_button_call"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@id/dialpad_button_call"
-        tools:visibility="visible" />
+        app:layout_constraintTop_toTopOf="@id/dialpad_button_call" />
+
+    <com.chooloo.www.chooloolib.ui.widgets.IconButton
+        android:id="@+id/dialpad_button_delete"
+        style="@style/Chooloo.Dialpad.IconButton"
+        android:contentDescription="@string/dialpad_delete_digit"
+        android:visibility="gone"
+        app:icon="@drawable/backspace"
+        app:layout_constraintBottom_toBottomOf="@id/dialpad_button_call"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@id/dialpad_button_call"
+        app:layout_constraintTop_toTopOf="@id/dialpad_button_call" />
 </androidx.constraintlayout.widget.ConstraintLayout>

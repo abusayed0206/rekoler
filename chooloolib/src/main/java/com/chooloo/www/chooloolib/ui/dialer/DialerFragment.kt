@@ -9,6 +9,7 @@ import androidx.core.view.isVisible
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.commitNow
 import com.chooloo.www.chooloolib.R
+import com.chooloo.www.chooloolib.interactor.dialog.DialogsInteractor
 import com.chooloo.www.chooloolib.interactor.telecom.TelecomInteractor
 import com.chooloo.www.chooloolib.ui.contacts.suggestions.ContactsSuggestionsViewState
 import com.chooloo.www.chooloolib.ui.dialpad.DialpadFragment
@@ -23,6 +24,7 @@ class DialerFragment @Inject constructor() : DialpadFragment() {
     private val _suggestionsFragment by lazy { fragmentFactory.getContactsSuggestionsFragment() }
 
     @Inject lateinit var telecomInteractor: TelecomInteractor
+    @Inject lateinit var dialogs: DialogsInteractor
 
 
     override fun onSetup() {
@@ -45,6 +47,10 @@ class DialerFragment @Inject constructor() : DialpadFragment() {
 
             dialpadButtonAddContact.setOnClickListener {
                 viewState.onAddContactClick()
+            }
+
+            dialpadButtonSim.setOnClickListener {
+                viewState.onSimClick()
             }
 
             dialpadButtonCall.apply {
@@ -105,8 +111,32 @@ class DialerFragment @Inject constructor() : DialpadFragment() {
                 }
             }
 
+            // a SIM can only be picked when the device has more than one
+            simAccounts.observe(viewLifecycleOwner) {
+                binding.dialpadButtonSim.isVisible = it.size > 1
+            }
+
+            askForSimEvent.observe(viewLifecycleOwner) {
+                it.ifNew?.let {
+                    val accounts = viewState.simAccounts.value.orEmpty()
+                    dialogs.askForChoice(
+                        choices = accounts,
+                        choiceToString = { sim -> sim.label },
+                        titleRes = R.string.hint_sim_account,
+                        subtitleRes = R.string.explain_choose_sim_account,
+                        selectedChoice = viewState.selectedSim.value,
+                        choiceCallback = { sim ->
+                            viewState.onSimSelected(sim)
+                            true
+                        }
+                    )
+                }
+            }
+
             callNumberEvent.observe(viewLifecycleOwner) {
-                it.ifNew?.let(telecomInteractor::callNumber)
+                it.ifNew?.let { target ->
+                    telecomInteractor.callNumber(target.number, target.simAccount)
+                }
             }
 
             callVoicemailEvent.observe(viewLifecycleOwner) {
