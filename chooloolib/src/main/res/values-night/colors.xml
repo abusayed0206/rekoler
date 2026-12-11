@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="positive">#378a28</color>
+    <color name="positive">#215218</color>
     <color name="on_positive">#7cd46c</color>
-    <color name="negative">#d40a00</color>
+    <color name="negative">#760600</color>
     <color name="on_negative">#ff9e99</color>
 
     <color name="primary">#5bdbbe</color>

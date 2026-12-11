@@ -10,7 +10,7 @@
         <item name="android:windowLightNavigationBar">true</item>
 
         <item name="elevationOverlayEnabled">false</item>
-        <item name="bottomSheetDialogTheme">@style/Chooloo.BottomSheet</item>
+        <item name="bottomSheetDialogTheme">@style/Chooloo.BottomSheetOverlay</item>
 
         <item name="colorPrimary">@color/primary</item>
         <item name="colorOnPrimary">@color/on_primary</item>
@@ -55,5 +55,9 @@
 
         <item name="colorBackgroundVariant">@color/background_variant</item>
         <item name="colorOnBackgroundVariant">@color/on_background_variant</item>
+    </style>
+    <style name="Chooloo.BottomSheetOverlay" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="android:backgroundDimAmount">0.1</item>
+        <item name="bottomSheetStyle">@style/Chooloo.BottomDialog.BottomSheetStyle</item>
     </style>
 </resources>
