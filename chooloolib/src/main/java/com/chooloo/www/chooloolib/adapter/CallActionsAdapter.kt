@@ -1,95 +1,103 @@
 package com.chooloo.www.chooloolib.adapter
 
+import android.content.res.ColorStateList
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
-import androidx.annotation.DrawableRes
-import androidx.annotation.StringRes
+import android.widget.Space
 import androidx.recyclerview.widget.RecyclerView
 import com.chooloo.www.chooloolib.databinding.CallActionBinding
 import com.chooloo.www.chooloolib.ui.callactions.CallAction
+import com.chooloo.www.chooloolib.util.getAttrColor
+import com.google.android.material.R as MaterialR
 
-class CallActionsAdapter : RecyclerView.Adapter<CallActionsAdapter.ViewHolder>() {
-    private var _callActions: MutableList<CallAction> = mutableListOf()
-    private var _onCallActionClickListener: (CallAction) -> Unit = {}
+class CallActionsAdapter(
+    private val onActionClick: (CallAction) -> Unit,
+) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
+    private var actions: List<CallAction?> = emptyList()
+    private var spacerSpanSize = 1
 
-    override fun getItemCount() = _callActions.size
+    override fun getItemCount() = actions.size
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
-        ViewHolder(CallActionBinding.inflate(LayoutInflater.from(parent.context), parent, false))
+    override fun getItemViewType(position: Int) =
+        if (actions[position] == null) VIEW_TYPE_SPACER else VIEW_TYPE_ACTION
 
-    override fun onBindViewHolder(holder: ViewHolder, position: Int) =
-        holder.bind(_callActions[position], _onCallActionClickListener::invoke)
+    fun spanSize(position: Int) = if (actions[position] == null) spacerSpanSize else ACTION_SPANS
 
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder =
+        when (viewType) {
+            VIEW_TYPE_SPACER -> SpacerHolder(Space(parent.context))
+            else -> ActionHolder(
+                CallActionBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+            )
+        }
 
-    private fun getCallAction(@StringRes idRes: Int): CallAction? {
-        val index = _callActions.indexOfFirst { it.idRes == idRes }
-        if (index == -1) return null
-        return _callActions[index]
-    }
-
-    private fun changeCallAction(@StringRes idRes: Int, change: (CallAction) -> Unit) {
-        val index = _callActions.indexOfFirst { it.idRes == idRes }
-        if (index == -1) return
-        change.invoke(_callActions[index])
-        notifyItemChanged(index)
-    }
-
-    fun isCallActionEnabled(@StringRes idRes: Int) = getCallAction(idRes)?.isEnabled ?: false
-
-    fun isCallActionActivated(@StringRes idRes: Int) = getCallAction(idRes)?.isActivated ?: false
-
-    fun setCallActionEnabled(@StringRes idRes: Int, isEnabled: Boolean) {
-        changeCallAction(idRes) { it.isEnabled = isEnabled }
-    }
-
-    fun setCallActionActivated(@StringRes idRes: Int, isActivated: Boolean) {
-        changeCallAction(idRes) { it.isActivated = isActivated }
-    }
-
-    fun setCallActionIcon(@StringRes idRes: Int, @DrawableRes iconRes: Int) {
-        changeCallAction(idRes) { it.tempIconRes = iconRes }
-    }
-
-    fun addCallActions(callActions: List<CallAction>) {
-        for (callAction in callActions) {
-            if (_callActions.contains(callAction)) continue
-            _callActions.add(callAction)
-            notifyItemInserted(_callActions.lastIndex)
+    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+        if (holder is ActionHolder) {
+            holder.bind(requireNotNull(actions[position]), onActionClick)
         }
     }
 
-    fun removeCallActions(callActions: List<CallAction>) {
-        for (callAction in callActions) {
-            if (!_callActions.contains(callAction)) continue
-            val removedIndex = _callActions.indexOf(callAction)
-            _callActions.remove(callAction)
-            notifyItemRemoved(removedIndex)
+    fun showActions(actions: List<CallAction?>, spacerSpanSize: Int) {
+        if (this.actions == actions && this.spacerSpanSize == spacerSpanSize) return
+        this.actions = actions
+        this.spacerSpanSize = spacerSpanSize
+        notifyDataSetChanged()
+    }
+
+    fun updateAction(action: CallAction) {
+        val position = actions.indexOf(action)
+        if (position >= 0) notifyItemChanged(position)
+    }
+
+    private class SpacerHolder(view: Space) : RecyclerView.ViewHolder(view) {
+        init {
+            view.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            view.layoutParams = RecyclerView.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                0,
+            )
         }
     }
 
-    fun setOnCallActionClickListener(onCallActionClickListener: (CallAction) -> Unit = {}) {
-        _onCallActionClickListener = onCallActionClickListener
-    }
-
-
-    class ViewHolder(private val binding: CallActionBinding) :
+    private class ActionHolder(private val binding: CallActionBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(callAction: CallAction, onClickListener: (CallAction) -> Unit = {}) {
+        private val tonalBackground = color(MaterialR.attr.colorSecondaryContainer)
+        private val tonalIcon = color(MaterialR.attr.colorOnSecondaryContainer)
+        private val filledBackground = color(MaterialR.attr.colorPrimary)
+        private val filledIcon = color(MaterialR.attr.colorOnPrimary)
+
+        private fun color(attribute: Int) = ColorStateList.valueOf(
+            binding.root.context.getAttrColor(attribute)
+        )
+
+        fun bind(action: CallAction, onClick: (CallAction) -> Unit) {
             val label = binding.root.context.getString(
-                callAction.activatedLabelRes?.takeIf { callAction.isActivated } ?: callAction.labelRes
+                if (action.isActivated) action.activatedLabelRes ?: action.labelRes
+                else action.labelRes
             )
             binding.callActionLabel.text = label
-            binding.callActionLabel.isEnabled = callAction.isEnabled
+
             binding.callActionRoot.apply {
-                setDefaultIcon(callAction.tempIconRes ?: callAction.iconRes)
-                callAction.checkedIconRes?.let(::setCheckedIcon)
-                isEnabled = callAction.isEnabled
-                isActivated = callAction.isActivated
+                val checkedIcon = action.checkedIconRes.takeIf { action.isActivated }
+                setIconResource(action.tempIconRes ?: checkedIcon ?: action.iconRes)
+                isEnabled = action.isEnabled
+                isSelected = action.isActivated
+                alpha = if (isEnabled) 1f else 0.38f
+                backgroundTintList = if (isSelected) filledBackground else tonalBackground
+                iconTint = if (isSelected) filledIcon else tonalIcon
                 contentDescription = label
-                setOnClickListener { onClickListener.invoke(callAction) }
+                setOnClickListener { onClick(action) }
             }
         }
+    }
+
+    companion object {
+        const val GRID_SPANS = 6
+        private const val ACTION_SPANS = 2
+        private const val VIEW_TYPE_ACTION = 0
+        private const val VIEW_TYPE_SPACER = 1
     }
 }
