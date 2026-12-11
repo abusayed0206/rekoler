@@ -1,5 +1,6 @@
 package com.chooloo.www.chooloolib.notification
 
+import android.Manifest.permission.POST_NOTIFICATIONS
 import android.app.Notification
 import android.app.Notification.CATEGORY_CALL
 import android.app.NotificationManager
@@ -11,12 +12,14 @@ import android.content.Context
 import android.content.Intent
 import android.content.Intent.FLAG_ACTIVITY_NEW_TASK
 import android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP
+import android.content.pm.PackageManager.PERMISSION_GRANTED
 import android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_PHONE_CALL
 import android.os.Build.VERSION.SDK_INT
 import android.os.Build.VERSION_CODES
 import android.util.Log
 import androidx.core.app.Person
 import androidx.core.app.ServiceCompat
+import androidx.core.content.ContextCompat
 import android.net.Uri
 import android.telecom.Call.Details.CAPABILITY_MUTE
 import androidx.core.app.NotificationChannelCompat
@@ -137,6 +140,7 @@ class CallNotification @Inject constructor(
         val builder = NotificationCompat.Builder(context, channel.id)
             .setWhen(0)
             .setOngoing(true)
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setColorized(true)
             .setPriority(PRIORITY)
             .setOnlyAlertOnce(true)
@@ -250,7 +254,8 @@ class CallNotification @Inject constructor(
         // changes or the system blocks a background start.
         if (foregroundNotificationId == null) {
             try {
-                ServiceCompat.startForeground(callService, id, notification, FOREGROUND_SERVICE_TYPE_PHONE_CALL)
+                val type = if (SDK_INT >= VERSION_CODES.Q) FOREGROUND_SERVICE_TYPE_PHONE_CALL else 0
+                ServiceCompat.startForeground(callService, id, notification, type)
                 foregroundNotificationId = id
                 postedNotificationId = id
                 return
@@ -262,6 +267,9 @@ class CallNotification @Inject constructor(
         }
 
         if (!notificationManager.areNotificationsEnabled()) return
+        if (SDK_INT >= VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, POST_NOTIFICATIONS) != PERMISSION_GRANTED
+        ) return
         try {
             notificationManager.notify(id, notification)
             postedNotificationId = id
