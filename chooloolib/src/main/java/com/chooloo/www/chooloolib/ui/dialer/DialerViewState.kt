@@ -59,6 +59,8 @@ class DialerViewState @Inject constructor(
 
     override fun attach() {
         super.attach()
+        // This ViewState is activity-scoped. Only an explicit choice overrides Telecom.
+        _selectedSim.value = null
         loadSimAccounts()
     }
 
@@ -72,7 +74,6 @@ class DialerViewState @Inject constructor(
                 emptyList()
             }
             _simAccounts.value = accounts
-            if (accounts.size > 1) _selectedSim.value = accounts.first()
         }
     }
 
@@ -110,6 +111,7 @@ class DialerViewState @Inject constructor(
             _text.value = recents.getLastOutgoingCall()
         } else {
             _text.value?.let { _callNumberEvent.call(CallTarget(it, _selectedSim.value)) }
+            _selectedSim.value = null
             onFinish()
         }
     }
