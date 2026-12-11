@@ -52,7 +52,7 @@ class CallViewState @Inject constructor(
 
     private val _name = MutableLiveData<String?>()
     private val _number = MutableLiveData<String?>()
-    private val _imageRes = MutableLiveData<Int?>()
+    private val _avatarInitial = MutableLiveData<String?>()
     private val _uiState = MutableLiveData<UIState>(UIState.ACTIVE)
     private val _imageURI = MutableLiveData<Uri?>(null)
     private val _bannerText = MutableLiveData<String?>()
@@ -79,7 +79,7 @@ class CallViewState @Inject constructor(
 
     val name = _name as LiveData<String?>
     val number: LiveData<String?> = _number
-    val imageRes: LiveData<Int?> = _imageRes
+    val avatarInitial: LiveData<String?> = _avatarInitial
     val uiState = _uiState as LiveData<UIState>
     val imageURI = _imageURI as LiveData<Uri?>
     val bannerText = _bannerText as LiveData<String?>
@@ -235,13 +235,13 @@ class CallViewState @Inject constructor(
         _currentCallId = call.id
         updateHeldCallBanner(call)
         displayCallTime()
-        _imageRes.value = R.drawable.corporate_fare.takeIf { call.isEnterprise }
 
         val identity = Triple(call.id, call.number, call.isConference)
         if (identity != displayedCall) {
             displayedCall = identity
             identityJob?.cancel()
             _imageURI.value = null
+            _avatarInitial.value = null
             val number = identity.second
             _number.value = number.takeUnless { call.isConference }
             _name.value = if (call.isConference) strings.getString(R.string.conference) else number
@@ -250,6 +250,8 @@ class CallViewState @Inject constructor(
                     val account = phones.lookupAccount(number)
                     _imageURI.value = account?.photoUri?.let(Uri::parse)
                     _name.value = account?.displayString ?: number
+                    val contactName = account?.name.takeUnless { number.isNullOrBlank() }
+                    _avatarInitial.value = callerInitial(contactName, number)
                 }
             }
         }
