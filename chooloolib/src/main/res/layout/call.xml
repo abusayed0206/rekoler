@@ -149,45 +149,37 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/call_answer_button"
-                style="@style/Widget.Koler.Call.Button"
+                style="@style/Widget.Koler.Call.Button.Answer"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="8dp"
                 android:layout_weight="1"
                 android:text="@string/call_answer"
-                android:textColor="?colorOnPrimary"
                 android:visibility="gone"
-                app:backgroundTint="?colorPrimary"
-                app:icon="@drawable/call"
-                app:iconTint="?colorOnPrimary" />
+                app:icon="@drawable/call" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/call_decline_button"
-                style="@style/Widget.Koler.Call.Button"
+                style="@style/Widget.Koler.Call.Button.End"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
                 android:layout_weight="1"
                 android:text="@string/call_decline"
-                android:textColor="?colorOnError"
                 android:visibility="gone"
-                app:backgroundTint="?colorError"
-                app:icon="@drawable/call_end"
-                app:iconTint="?colorOnError" />
+                app:icon="@drawable/call_end" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/call_reject_button"
-                style="@style/Widget.Koler.Call.Button"
+                style="@style/Widget.Koler.Call.Button.End"
                 android:layout_width="80dp"
                 android:layout_height="80dp"
                 android:contentDescription="@string/call_end"
                 android:visibility="gone"
-                app:backgroundTint="?colorError"
                 app:icon="@drawable/call_end"
                 app:iconGravity="textStart"
                 app:iconPadding="0dp"
                 app:iconSize="32dp"
-                app:iconTint="?colorOnError"
                 tools:visibility="visible" />
         </LinearLayout>
     </LinearLayout>

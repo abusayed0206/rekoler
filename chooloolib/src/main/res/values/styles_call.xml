@@ -14,6 +14,18 @@
         <item name="cornerRadius">40dp</item>
         <item name="iconGravity">textTop</item>
         <item name="iconPadding">4dp</item>
+        <item name="android:textColor">@android:color/white</item>
+        <item name="iconTint">@android:color/white</item>
+        <item name="rippleColor">#14FFFFFF</item>
+    </style>
+
+    <!-- Fixed call-control colors keep their meaning under dynamic color. -->
+    <style name="Widget.Koler.Call.Button.Answer">
+        <item name="backgroundTint">#137333</item>
+    </style>
+
+    <style name="Widget.Koler.Call.Button.End">
+        <item name="backgroundTint">#C5221F</item>
     </style>
 
     <style name="Widget.Koler.Call.Action" parent="Widget.Material3.Button.TonalButton">
