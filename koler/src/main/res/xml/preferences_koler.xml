@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The preferences the Koler app owns; their defaults are seeded on start up. -->
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
@@ -14,4 +15,24 @@
         android:icon="@drawable/view_carousel"
         android:key="@string/pref_key_default_page"
         app:title="@string/pref_title_default_page" />
+
+    <SwitchPreferenceCompat
+        android:defaultValue="@bool/pref_default_value_dialpad_tones"
+        android:key="@string/pref_key_dialpad_tones"
+        android:title="@string/pref_title_dialpad_tones" />
+
+    <SwitchPreferenceCompat
+        android:defaultValue="@bool/pref_default_value_dialpad_vibrate"
+        android:key="@string/pref_key_dialpad_vibrate"
+        android:title="@string/pref_title_dialpad_vibrate" />
+
+    <SwitchPreferenceCompat
+        android:defaultValue="@bool/pref_default_value_group_recents"
+        android:key="@string/pref_key_group_recents"
+        android:title="@string/pref_title_group_recents" />
+
+    <Preference
+        android:defaultValue="@string/pref_value_incoming_call_mode_full_screen"
+        android:key="@string/pref_key_incoming_call_mode"
+        android:title="@string/pref_title_incoming_call_mode" />
 </PreferenceScreen>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!--region dialpad-->
+    <!-- the parent the other dialpad styles inherit from -->
+    <style name="Chooloo.Dialpad" />
+
+    <style name="Chooloo.Dialpad.NumberField">
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="android:paddingStart">@dimen/default_spacing_medium</item>
+        <item name="android:paddingEnd">@dimen/default_spacing_medium</item>
+        <item name="android:textAppearance">@style/TextAppearance.Material3.HeadlineSmall</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+        <item name="android:background">@drawable/dialpad_number_background</item>
+    </style>
+
+    <style name="Chooloo.Dialpad.KeyRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">6dp</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingStart">@dimen/default_spacing_small</item>
+        <item name="android:paddingEnd">@dimen/default_spacing_small</item>
+    </style>
+
+    <!-- Keys keep a 48dp+ touch target and grow with the font scale instead of clipping it. -->
+    <style name="Chooloo.Dialpad.Key">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginStart">6dp</item>
+        <item name="android:layout_marginEnd">6dp</item>
+        <item name="android:minHeight">64dp</item>
+        <item name="android:background">@drawable/dialpad_key_background</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+
+    <style name="Chooloo.Dialpad.CallButton" parent="Widget.Material3Expressive.FloatingActionButton.Large">
+        <item name="android:layout_width">96dp</item>
+        <item name="android:layout_height">96dp</item>
+        <item name="elevation">0dp</item>
+        <item name="materialThemeOverlay">@style/ThemeOverlay.Material3Expressive.FloatingActionButton.Primary</item>
+    </style>
+
+    <style name="Chooloo.Dialpad.IconButton">
+        <item name="android:layout_width">56dp</item>
+        <item name="android:layout_height">56dp</item>
+        <item name="android:padding">14dp</item>
+        <item name="android:background">@drawable/circle_background</item>
+        <item name="android:backgroundTint">?attr/colorSurfaceContainerHigh</item>
+        <item name="android:tint">?attr/colorOnSurfaceVariant</item>
+    </style>
+    <!--endregion-->
+</resources>

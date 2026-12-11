@@ -1,42 +1,43 @@
 package com.chooloo.www.chooloolib.ui.settings
 
 import androidx.fragment.app.viewModels
-import com.chooloo.www.chooloolib.R
+import com.chooloo.www.chooloolib.databinding.SettingsBinding
 import com.chooloo.www.chooloolib.interactor.dialog.DialogsInteractor
-import com.chooloo.www.chooloolib.ui.base.menu.BaseMenuFragment
+import com.chooloo.www.chooloolib.ui.base.BaseFragment
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
 @AndroidEntryPoint
-open class SettingsFragment @Inject constructor() : BaseMenuFragment() {
+open class SettingsFragment @Inject constructor() : BaseFragment<SettingsViewState>() {
+    override val contentView by viewLazy { binding.root }
     override val viewState: SettingsViewState by viewModels()
+
+    private val binding by viewLazy { SettingsBinding.inflate(layoutInflater) }
+    private val adapter = SettingsAdapter()
 
     @Inject lateinit var dialogs: DialogsInteractor
 
 
     override fun onSetup() {
-        super.onSetup()
+        adapter.apply {
+            onItemClick = { item -> viewState.onSettingsAction(item.action) }
+            onToggle = { item, checked -> viewState.onSettingsToggle(item.action, checked) }
+        }
+        binding.settingsRecyclerView.adapter = adapter
+
         viewState.apply {
+            items.observe(viewLifecycleOwner) { adapter.items = it }
+
             askForThemeModeEvent.observe(viewLifecycleOwner) {
                 it.ifNew?.let {
-                    dialogs.askForThemeMode {
-                        viewState.onThemeModeResponse(it)
-                        true
-                    }
-                }
-            }
-
-            askForAnimationsEvent.observe(viewLifecycleOwner) {
-                it.ifNew?.let { isActivated ->
-                    dialogs.askForBoolean(
-                        R.string.hint_animations,
-                        isActivated
-                    ) {
-                        viewState.onAnimationsResponse(it)
+                    dialogs.askForThemeMode { mode ->
+                        viewState.onThemeModeResponse(mode)
                         true
                     }
                 }
             }
         }
+
+        viewState.loadItems()
     }
 }

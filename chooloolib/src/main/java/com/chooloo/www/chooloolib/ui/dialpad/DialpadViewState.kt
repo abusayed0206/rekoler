@@ -44,4 +44,3 @@ open class DialpadViewState @Inject constructor(
         onTextChanged(text)
     }
 }
-

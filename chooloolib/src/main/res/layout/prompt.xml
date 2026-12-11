@@ -22,38 +22,40 @@
         android:id="@+id/prompt_subtitle"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="1dp"
+        android:layout_marginStart="@dimen/default_spacing"
         android:layout_marginTop="@dimen/default_spacing_small"
         android:layout_marginEnd="@dimen/default_spacing"
-        android:textAppearance="@style/Chooloo.Text.Body"
+        android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+        android:textColor="?attr/colorOnSurfaceVariant"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="@id/prompt_title"
+        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/prompt_title"
         tools:text="This is a subtitle" />
 
-    <com.chooloo.www.chooloolib.ui.widgets.IconButton
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/prompt_button_no"
-        style="@style/Chooloo.Button.Secondary.Icon"
+        style="@style/Widget.Material3.Button.TonalButton"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/default_spacing"
         android:layout_marginTop="@dimen/default_spacing_big"
-        android:layout_marginEnd="@dimen/default_spacing_medium"
+        android:layout_marginEnd="@dimen/default_spacing_small"
         android:layout_marginBottom="@dimen/default_spacing"
-        app:icon="@drawable/close"
+        android:text="@string/action_no"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toStartOf="@id/prompt_button_yes"
         app:layout_constraintTop_toBottomOf="@id/prompt_subtitle" />
 
-    <com.chooloo.www.chooloolib.ui.widgets.IconButton
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/prompt_button_yes"
-        style="@style/Chooloo.Button.Secondary.Icon"
+        style="@style/Widget.Material3.Button"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/default_spacing_small"
         android:layout_marginTop="@dimen/default_spacing_big"
-        android:layout_marginEnd="@dimen/default_spacing_big"
+        android:layout_marginEnd="@dimen/default_spacing"
         android:layout_marginBottom="@dimen/default_spacing"
-        app:activated="true"
-        app:icon="@drawable/check"
+        android:text="@string/action_yes"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toBottomOf="@id/prompt_subtitle" />
