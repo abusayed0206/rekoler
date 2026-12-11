@@ -7,6 +7,7 @@ import android.util.AttributeSet
 import android.widget.ImageButton
 import androidx.annotation.ColorInt
 import androidx.annotation.DrawableRes
+import androidx.core.graphics.ColorUtils
 import com.chooloo.www.chooloolib.R
 import com.google.android.material.R as MaterialR
 import com.chooloo.www.chooloolib.util.getAttrColor
@@ -22,7 +23,6 @@ class IconButton : ImageButton {
 
     private val _colorBackground by lazy { context.getAttrColor(MaterialR.attr.colorSecondaryContainer) }
     private val _colorForeground by lazy { context.getAttrColor(MaterialR.attr.colorOnSecondaryContainer) }
-    private val _colorForegroundDisabled by lazy { context.getAttrColor(R.attr.colorBackgroundVariant) }
 
 
     constructor(context: Context) : this(context, null)
@@ -62,7 +62,8 @@ class IconButton : ImageButton {
                 if (isEnabled) {
                     if (isActivated) _defaultBackgroundTint else _defaultForegroundTint
                 } else {
-                    _colorForegroundDisabled
+                    // Material 3 disabled content: the normal colour at 38% opacity, so the icon stays visible.
+                    ColorUtils.setAlphaComponent(_defaultForegroundTint, 97)
                 }
             )
         backgroundTintList =
