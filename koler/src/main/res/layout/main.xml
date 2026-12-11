@@ -3,7 +3,6 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fitsSystemWindows="true"
     android:focusableInTouchMode="true">
 
     <com.chooloo.www.chooloolib.ui.widgets.SearchBar
@@ -13,7 +12,7 @@
         android:layout_marginStart="@dimen/default_spacing_medium"
         android:layout_marginEnd="@dimen/default_spacing_small"
         android:layout_marginTop="@dimen/default_spacing_small"
-        android:minHeight="48dp"
+        android:minHeight="56dp"
         app:layout_constraintEnd_toStartOf="@id/main_menu_button"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
@@ -33,6 +32,7 @@
 
     <com.google.android.material.tabs.TabLayout
         android:id="@+id/main_tabs"
+        style="@style/Koler.Main.Tabs"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/default_spacing_small"
@@ -52,14 +52,12 @@
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/main_dialpad_button"
-        style="@style/Chooloo.Button.FAB.Primary"
+        style="@style/Koler.Main.FAB"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginEnd="@dimen/default_spacing_medium"
         android:layout_marginBottom="@dimen/default_spacing_medium"
         android:contentDescription="@string/content_description_dialer_button"
-        app:fabCustomSize="56dp"
-        app:maxImageSize="24dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:srcCompat="@drawable/dialpad" />

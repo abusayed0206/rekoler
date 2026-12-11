@@ -6,6 +6,7 @@ import com.chooloo.www.chooloolib.adapter.RecentsAdapter
 import com.chooloo.www.chooloolib.data.model.RecentAccount
 import com.chooloo.www.chooloolib.interactor.preferences.PreferencesInteractor
 import com.chooloo.www.chooloolib.interactor.prompt.PromptsInteractor
+import com.chooloo.www.chooloolib.interactor.telecom.TelecomInteractor
 import com.chooloo.www.chooloolib.ui.list.ListFragment
 import com.chooloo.www.chooloolib.ui.recentshistory.RecentsHistoryViewState
 import dagger.hilt.android.AndroidEntryPoint
@@ -20,12 +21,17 @@ open class RecentsFragment @Inject constructor() : ListFragment<RecentAccount, R
 
     @Inject lateinit var prompts: PromptsInteractor
     @Inject lateinit var preferences: PreferencesInteractor
+    @Inject lateinit var telecomInteractor: TelecomInteractor
 
 
     override fun onSetup() {
         super.onSetup()
 
         adapter.groupSimilar = args.getBoolean(ARG_IS_GROUPED, preferences.isGroupRecents)
+
+        viewState.callEvent.observe(viewLifecycleOwner) {
+            it.ifNew?.let(telecomInteractor::callNumber)
+        }
 
         viewState.showRecentEvent.observe(viewLifecycleOwner) { ev ->
             ev.ifNew?.let {

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Main dialer screens: search, tabs, lists and the contact card (M3). -->
+<resources>
+    <!--region main screen-->
+    <style name="Koler.Main.Tabs" parent="Widget.Material3.TabLayout">
+        <item name="android:background">?colorSurface</item>
+        <item name="tabTextAppearance">@style/TextAppearance.Material3.TitleSmall</item>
+    </style>
+
+    <!-- M3 FAB: 56dp, 16dp corners, primary container colours -->
+    <style name="Koler.Main.FAB" parent="Widget.Material3.FloatingActionButton.Primary" />
+    <!--endregion-->
+
+    <!--region list items (M3 list with leading avatar)-->
+    <style name="Koler.List.Header" parent="TextAppearance.Material3.TitleSmall">
+        <item name="android:textColor">?colorPrimary</item>
+    </style>
+
+    <style name="Koler.List.Headline" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:textColor">?colorOnSurface</item>
+    </style>
+
+    <style name="Koler.List.Supporting" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textColor">?colorOnSurfaceVariant</item>
+    </style>
+    <!--endregion-->
+
+    <!--region contact card-->
+    <style name="Koler.ContactCard.Name" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:textColor">?colorOnSurface</item>
+    </style>
+
+    <style name="Koler.ContactCard.Call" parent="Widget.Material3.Button.Icon">
+        <item name="android:minHeight">56dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Material3.TitleMedium</item>
+    </style>
+
+    <style name="Koler.ContactCard.Action" parent="Widget.Material3.Button.TonalButton.Icon">
+        <item name="android:minHeight">72dp</item>
+        <item name="iconGravity">top</item>
+        <item name="iconPadding">4dp</item>
+        <item name="android:paddingStart">4dp</item>
+        <item name="android:paddingEnd">4dp</item>
+        <item name="android:maxLines">2</item>
+    </style>
+    <!--endregion-->
+</resources>

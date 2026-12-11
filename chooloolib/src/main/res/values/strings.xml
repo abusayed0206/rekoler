@@ -190,6 +190,10 @@
     <string name="recents_type_rejected">Declined call</string>
     <string name="recents_type_blocked">Blocked call</string>
     <string name="recents_unknown_caller">Unknown caller</string>
+    <string name="favorites">Favorites</string>
+    <string name="recents_header_today">Today</string>
+    <string name="recents_header_yesterday">Yesterday</string>
+    <string name="content_description_call_back">Call back %1$s</string>
     <string name="recents_type_and_time">%1$s · %2$s</string>
     <plurals name="recents_group_summary">
         <item quantity="one">%1$d call · Latest: %2$s</item>
@@ -249,6 +253,9 @@
     <string name="type_label_whatsapp">WhatsApp</string>
     <string name="type_label_organization">Organization</string>
     <string name="action_call">Call</string>
+    <string name="action_message">Message</string>
+    <string name="action_more">More</string>
+    <string name="content_description_call_phone">Call %1$s %2$s</string>
     <string name="content_description_call_number">Call Number</string>
     <string name="content_description_add_contact">Add Contact</string>
     <string name="content_description_open_contact">Open Contact</string>

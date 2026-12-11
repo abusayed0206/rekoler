@@ -2,6 +2,7 @@ package com.chooloo.www.chooloolib.adapter
 
 import android.content.Context
 import android.provider.ContactsContract.CommonDataKinds.Phone
+import android.view.View
 import com.chooloo.www.chooloolib.R
 import com.chooloo.www.chooloolib.data.model.ListData
 import com.chooloo.www.chooloolib.data.model.PhoneAccount
@@ -20,9 +21,12 @@ class PhonesAdapter @Inject constructor(
             titleText = item.number
             isRightButtonVisible = true
             isRightButtonEnabled = true
-            captionText = Phone.getTypeLabel(context.resources, item.type, item.label).toString()
+            val label = Phone.getTypeLabel(context.resources, item.type, item.label).toString()
+            captionText = label
 
             setRightButtonIcon(R.drawable.call)
+            itemView.findViewById<View>(R.id.list_item_right_button).contentDescription =
+                context.getString(R.string.content_description_call_phone, label, item.number)
         }
     }
 
