@@ -14,7 +14,10 @@ android {
     }
 
     buildFeatures { viewBinding = true }
-    lint { abortOnError = false } // report-only until the Phase 5 lint cleanup
+    lint {
+        abortOnError = false // report-only until the Phase 5 lint cleanup
+        warning "MissingTranslation" // Weblate translations may lag behind the English resources.
+    }
 
     defaultConfig {
         minSdk libs.versions.minSdk.get().toInteger()

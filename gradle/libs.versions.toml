@@ -4,7 +4,7 @@ ksp = "2.3.15"
 kotlin = "2.4.21"
 hilt = "2.60.1"
 compileSdk = "37"
-targetSdk = "33"
+targetSdk = "36"
 minSdk = "25"
 
 [libraries]

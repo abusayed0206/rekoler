@@ -3,22 +3,24 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:gravity="center_horizontal"
-    android:orientation="vertical">
+    android:orientation="vertical"
+    android:paddingStart="4dp"
+    android:paddingEnd="4dp"
+    android:paddingBottom="12dp">
 
-    <com.chooloo.www.chooloolib.ui.widgets.IconButton
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/call_action_root"
-        style="@style/Chooloo.Button.Primary.Selectable"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:padding="20dp" />
+        style="@style/Widget.Koler.Call.Action"
+        android:layout_width="64dp"
+        android:layout_height="64dp" />
 
-    <!-- The button carries the spoken label; this text is for sighted users only. -->
     <TextView
         android:id="@+id/call_action_label"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
+        android:gravity="center"
         android:importantForAccessibility="no"
-        android:maxLines="1"
-        android:textAppearance="@style/Chooloo.Text.Caption" />
+        android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
+        android:textColor="?colorOnSurface" />
 </LinearLayout>

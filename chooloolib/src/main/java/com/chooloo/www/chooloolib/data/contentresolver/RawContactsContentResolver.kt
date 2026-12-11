@@ -31,11 +31,11 @@ class RawContactsContentResolver(
     )
 
     override fun convertCursorToItem(cursor: Cursor) = RawContactAccount(
-        data = cursor.getStringOrNull(cursor.getColumnIndex(Contacts.Entity.DATA1)),
-        id = cursor.getLong(cursor.getColumnIndex(Contacts.Entity.RAW_CONTACT_ID)),
-        contactId = cursor.getLong(cursor.getColumnIndex(Contacts.Entity.CONTACT_ID)),
+        data = cursor.getStringOrNull(cursor.getColumnIndexOrThrow(Contacts.Entity.DATA1)),
+        id = cursor.getLong(cursor.getColumnIndexOrThrow(Contacts.Entity.RAW_CONTACT_ID)),
+        contactId = cursor.getLong(cursor.getColumnIndexOrThrow(Contacts.Entity.CONTACT_ID)),
         type = RawContactAccount.RawContactType.fromContentType(
-            cursor.getString(cursor.getColumnIndex(Contacts.Entity.MIMETYPE))
+            cursor.getString(cursor.getColumnIndexOrThrow(Contacts.Entity.MIMETYPE))
         )
     )
 }

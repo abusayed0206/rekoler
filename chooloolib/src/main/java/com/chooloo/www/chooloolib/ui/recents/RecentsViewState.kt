@@ -1,7 +1,9 @@
 package com.chooloo.www.chooloolib.ui.recents
 
+import android.Manifest.permission.CALL_PHONE
 import android.Manifest.permission.READ_CALL_LOG
 import android.Manifest.permission.READ_CONTACTS
+import android.Manifest.permission.READ_PHONE_STATE
 import android.content.ClipData
 import android.content.ClipboardManager
 import com.chooloo.www.chooloolib.R
@@ -17,7 +19,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 open class RecentsViewState @Inject constructor(
-    permissions: PermissionsInteractor,
+    private val permissions: PermissionsInteractor,
     private val clipboardManager: ClipboardManager,
     private val recentsRepository: RecentsRepository,
 ) :
@@ -30,13 +32,24 @@ open class RecentsViewState @Inject constructor(
     override val requiredPermissions = listOf(READ_CALL_LOG, READ_CONTACTS)
 
     private val _showRecentEvent = MutableDataLiveEvent<RecentAccount>()
+    private val _callEvent = MutableDataLiveEvent<String>()
 
     val showRecentEvent = _showRecentEvent as DataLiveEvent<RecentAccount>
+    val callEvent = _callEvent as DataLiveEvent<String>
 
 
     override fun onItemClick(item: RecentAccount) {
         super.onItemClick(item)
         _showRecentEvent.call(item)
+    }
+
+    override fun onItemRightClick(item: RecentAccount) {
+        super.onItemRightClick(item)
+        permissions.runWithPermissions(arrayOf(READ_PHONE_STATE, CALL_PHONE), {
+            _callEvent.call(item.number)
+        }, {
+            onError(R.string.error_no_permissions_make_call)
+        })
     }
 
     override fun onItemLongClick(item: RecentAccount) {

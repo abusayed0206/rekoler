@@ -24,6 +24,7 @@ class ScreensInteractorImpl @Inject constructor(
     private val activity = context as BaseActivity<*>
 
 
+    @Suppress("DEPRECATION") // requestDismissKeyguard starts at 26.
     override fun disableKeyboard() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             keyguardManager.requestDismissKeyguard(activity, null)
@@ -32,6 +33,7 @@ class ScreensInteractorImpl @Inject constructor(
         }
     }
 
+    @Suppress("DEPRECATION") // The activity methods for showing over the keyguard start at 27.
     override fun showWhenLocked() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
             activity.apply {

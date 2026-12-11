@@ -1,14 +1,12 @@
 package com.chooloo.www.chooloolib.interactor.audio
 
 import com.chooloo.www.chooloolib.interactor.base.BaseInteractor
-import kotlinx.coroutines.flow.StateFlow
 
 interface AudiosInteractor : BaseInteractor<AudiosInteractor.Listener> {
     interface Listener
 
     var isMuted: Boolean
     var isSilent: Boolean
-    var isSpeakerOn: Boolean
     var audioMode: AudioMode
 
     fun playTone(tone: Int)

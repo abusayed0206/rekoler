@@ -3,19 +3,26 @@ package com.chooloo.www.chooloolib.ui.callactions
 import android.content.Context
 import android.util.AttributeSet
 import android.view.LayoutInflater
-import androidx.constraintlayout.widget.ConstraintLayout
+import android.widget.FrameLayout
 import androidx.recyclerview.widget.GridLayoutManager
 import com.chooloo.www.chooloolib.R
 import com.chooloo.www.chooloolib.adapter.CallActionsAdapter
 import com.chooloo.www.chooloolib.databinding.CallActionsBinding
-import com.chooloo.www.chooloolib.util.GridSpacingItemDecoration
 
 
-class CallActions : ConstraintLayout {
-    private val _binding: CallActionsBinding
-    private var _isBluetoothActivated: Boolean = false
+class CallActions : FrameLayout {
     private var _callActionsListener: CallActionsListener? = null
-    private val _adapter by lazy { CallActionsAdapter() }
+    private val _adapter = CallActionsAdapter {
+        when (it.idRes) {
+            R.string.call_action_id_hold -> _callActionsListener?.onHoldClick()
+            R.string.call_action_id_mute -> _callActionsListener?.onMuteClick()
+            R.string.call_action_id_swap -> _callActionsListener?.onSwapClick()
+            R.string.call_action_id_add -> _callActionsListener?.onAddCallClick()
+            R.string.call_action_id_merge -> _callActionsListener?.onMergeClick()
+            R.string.call_action_id_keypad -> _callActionsListener?.onKeypadClick()
+            R.string.call_action_id_speaker -> _callActionsListener?.onSpeakerClick()
+        }
+    }
 
     constructor(context: Context) : this(context, null)
     constructor(context: Context, attrs: AttributeSet?) : this(context, attrs, 0)
@@ -24,140 +31,94 @@ class CallActions : ConstraintLayout {
         attrs,
         defStyleAttr
     ) {
-        _callActionsListener = getEmptyListener()
-
-        _binding = CallActionsBinding.inflate(LayoutInflater.from(context), this, true)
-        _binding.callActionsRecyclerView.apply {
-            layoutManager = GridLayoutManager(context, 3)
-            adapter = _adapter
-            val gridPadding = resources.getDimension(R.dimen.default_spacing_medium).toInt()
-            addItemDecoration(GridSpacingItemDecoration(3, gridPadding, false))
-        }
-
-        _adapter.setOnCallActionClickListener {
-            when (it.idRes) {
-                R.string.call_action_id_hold -> _callActionsListener?.onHoldClick()
-                R.string.call_action_id_mute -> _callActionsListener?.onMuteClick()
-                R.string.call_action_id_swap -> _callActionsListener?.onSwapClick()
-                R.string.call_action_id_add -> _callActionsListener?.onAddCallClick()
-                R.string.call_action_id_merge -> _callActionsListener?.onMergeClick()
-                R.string.call_action_id_keypad -> _callActionsListener?.onKeypadClick()
-                R.string.call_action_id_speaker -> _callActionsListener?.onSpeakerClick()
+        CallActionsBinding.inflate(LayoutInflater.from(context), this, true).root.apply {
+            layoutManager = GridLayoutManager(context, CallActionsAdapter.GRID_SPANS).apply {
+                spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
+                    override fun getSpanSize(position: Int) = _adapter.spanSize(position)
+                }
             }
+            adapter = _adapter
+            itemAnimator = null
         }
     }
 
-
     var isHoldActivated: Boolean
-        get() = _adapter.isCallActionActivated(R.string.call_action_id_hold)
-        set(value) {
-            _adapter.setCallActionActivated(R.string.call_action_id_hold, value)
-        }
+        get() = callActionHold.isActivated
+        set(value) = callActionHold.updateActivated(value)
 
     var isMuteActivated: Boolean
-        get() = _adapter.isCallActionActivated(R.string.call_action_id_mute)
-        set(value) {
-            _adapter.setCallActionActivated(R.string.call_action_id_mute, value)
-        }
+        get() = callActionMute.isActivated
+        set(value) = callActionMute.updateActivated(value)
 
     var isSpeakerActivated: Boolean
-        get() = _adapter.isCallActionActivated(R.string.call_action_id_speaker)
-        set(value) {
-            _adapter.setCallActionActivated(R.string.call_action_id_speaker, value)
-        }
+        get() = callActionSpeaker.isActivated
+        set(value) = callActionSpeaker.updateActivated(value)
 
     var isBluetoothActivated: Boolean
-        get() = _isBluetoothActivated
+        get() = callActionSpeaker.tempIconRes != null
         set(value) {
-            _isBluetoothActivated = value
-            _adapter.setCallActionIcon(
-                R.string.call_action_id_speaker,
-                if (value) R.drawable.bluetooth_searching else R.drawable.volume_down
-            )
-            if (!value) {
-                isSpeakerActivated = isSpeakerActivated
-            }
+            callActionSpeaker.tempIconRes = R.drawable.bluetooth_searching.takeIf { value }
+            _adapter.updateAction(callActionSpeaker)
         }
-
 
     var isHoldEnabled: Boolean
-        get() = _adapter.isCallActionEnabled(R.string.call_action_id_hold)
-        set(value) {
-            _adapter.setCallActionEnabled(R.string.call_action_id_hold, value)
-        }
+        get() = callActionHold.isEnabled
+        set(value) = callActionHold.updateEnabled(value)
 
     var isMuteEnabled: Boolean
-        get() = _adapter.isCallActionEnabled(R.string.call_action_id_mute)
-        set(value) {
-            _adapter.setCallActionEnabled(R.string.call_action_id_mute, value)
-        }
+        get() = callActionMute.isEnabled
+        set(value) = callActionMute.updateEnabled(value)
 
     var isSwapEnabled: Boolean
-        get() = _adapter.isCallActionEnabled(R.string.call_action_id_swap)
-        set(value) {
-            _adapter.setCallActionEnabled(R.string.call_action_id_swap, value)
-        }
+        get() = callActionSwap.isEnabled
+        set(value) = callActionSwap.updateEnabled(value)
 
     var isMergeEnabled: Boolean
-        get() = _adapter.isCallActionEnabled(R.string.call_action_id_merge)
-        set(value) {
-            _adapter.setCallActionEnabled(R.string.call_action_id_merge, value)
-        }
+        get() = callActionMerge.isEnabled
+        set(value) = callActionMerge.updateEnabled(value)
 
     var isSpeakerEnabled: Boolean
-        get() = _adapter.isCallActionEnabled(R.string.call_action_id_speaker)
-        set(value) {
-            _adapter.setCallActionEnabled(R.string.call_action_id_speaker, value)
-        }
+        get() = callActionSpeaker.isEnabled
+        set(value) = callActionSpeaker.updateEnabled(value)
 
+    private fun CallAction.updateActivated(value: Boolean) {
+        if (isActivated == value) return
+        isActivated = value
+        _adapter.updateAction(this)
+    }
+
+    private fun CallAction.updateEnabled(value: Boolean) {
+        if (isEnabled == value) return
+        isEnabled = value
+        _adapter.updateAction(this)
+    }
 
     fun showSingleCallUI() {
-        _adapter.addCallActions(
+        // A half-width spacer centers the two controls in the second row.
+        _adapter.showActions(
             listOf(
-                callActionAdd,
-                callActionMute,
-                callActionHold,
-                callActionKeypad,
-                callActionSpeaker,
-            )
-        )
-        _adapter.removeCallActions(
-            listOf(
-                callActionSwap,
-                callActionMerge
-            )
+                callActionMute, callActionKeypad, callActionSpeaker,
+                null, callActionAdd, callActionHold,
+            ),
+            spacerSpanSize = 1,
         )
     }
 
     fun showMultiCallUI() {
-        _adapter.addCallActions(
+        // A full-width cell centers the remaining control in the third row.
+        _adapter.showActions(
             listOf(
-                callActionAdd,
-                callActionMute,
-                callActionHold,
-                callActionSwap,
-                callActionKeypad,
-                callActionMerge,
-                callActionSpeaker,
-            )
+                callActionMute, callActionKeypad, callActionSpeaker,
+                callActionAdd, callActionHold, callActionSwap,
+                null, callActionMerge,
+            ),
+            spacerSpanSize = 2,
         )
     }
 
     fun setCallActionsListener(callActionsListener: CallActionsListener?) {
         _callActionsListener = callActionsListener
     }
-
-
-    private fun getEmptyListener() = object : CallActionsListener {
-        override fun onHoldClick() {}
-        override fun onMuteClick() {}
-        override fun onSwapClick() {}
-        override fun onMergeClick() {}
-        override fun onKeypadClick() {}
-        override fun onSpeakerClick() {}
-        override fun onAddCallClick() {}
-    }
-
 
     interface CallActionsListener {
         fun onHoldClick()

@@ -1,16 +1,17 @@
 package com.chooloo.www.chooloolib.ui.call
 
-import android.annotation.SuppressLint
 import android.content.Intent
 import android.os.Bundle
 import android.text.format.DateUtils
-import android.view.View
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
+import androidx.core.view.updatePadding
 import com.chooloo.www.chooloolib.R
 import com.chooloo.www.chooloolib.databinding.CallBinding
 import com.chooloo.www.chooloolib.di.factory.fragment.FragmentFactory
-import com.chooloo.www.chooloolib.interactor.animation.AnimationsInteractor
 import com.chooloo.www.chooloolib.interactor.dialog.DialogsInteractor
 import com.chooloo.www.chooloolib.interactor.prompt.PromptsInteractor
 import com.chooloo.www.chooloolib.interactor.screen.ScreensInteractor
@@ -21,7 +22,6 @@ import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
 @AndroidEntryPoint
-@SuppressLint("ClickableViewAccessibility")
 class CallActivity : BaseActivity<CallViewState>() {
     override val contentView by lazy { binding.root }
     override val viewState: CallViewState by viewModels()
@@ -33,11 +33,12 @@ class CallActivity : BaseActivity<CallViewState>() {
     @Inject lateinit var dialogs: DialogsInteractor
     @Inject lateinit var prompts: PromptsInteractor
     @Inject lateinit var fragmentFactory: FragmentFactory
-    @Inject lateinit var animations: AnimationsInteractor
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        ViewCompat.requestApplyInsets(binding.root)
         if (savedInstanceState == null) showRequestedDialpad(intent)
     }
 
@@ -53,80 +54,48 @@ class CallActivity : BaseActivity<CallViewState>() {
 
     override fun onSetup() {
         screens.showWhenLocked()
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, windowInsets ->
+            val insets = windowInsets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            view.updatePadding(insets.left, insets.top, insets.right, insets.bottom)
+            windowInsets
+        }
 
         viewState.apply {
-            stateTextColor.observe(this@CallActivity, binding.callStateText::setTextColor)
-
             name.observe(this@CallActivity) {
-                binding.callNameText.text = it
+                val callerName = it?.takeUnless(String::isBlank)
+                    ?: getString(R.string.recents_unknown_caller)
+                binding.callNameText.text = callerName
+                val initial = callerName.trim()
+                binding.callInitial.text = initial.substring(0, initial.offsetByCodePoints(0, 1))
+                updateNumber()
             }
 
-            imageURI.observe(this@CallActivity) {
-                if (it != null) binding.callImage.setImageURI(it)
-                else binding.callImage.setImageResource(viewState.imageRes.value ?: 0)
-                binding.callImage.isVisible = it != null || viewState.imageRes.value != null
-            }
+            number.observe(this@CallActivity) { updateNumber() }
+            imageURI.observe(this@CallActivity) { updatePhoto() }
+            imageRes.observe(this@CallActivity) { updatePhoto() }
 
-            imageRes.observe(this@CallActivity) {
-                if (imageURI.value == null) {
-                    binding.callImage.setImageResource(it ?: 0)
-                    binding.callImage.isVisible = it != null
-                }
-            }
-
-            elapsedTime.observe(this@CallActivity) {
-                it?.let {
-                    animations.show(binding.callTimeText, true)
-                    binding.callTimeText.text = DateUtils.formatElapsedTime(it / 1000)
-                } ?: run {
-                    animations.hide(binding.callTimeText, ifVisible = true, goneOrInvisible = false)
-                }
+            elapsedTime.observe(this@CallActivity) { elapsed ->
+                binding.callTimeText.text = elapsed?.let { DateUtils.formatElapsedTime(it / 1000) }
+                binding.callTimeText.isVisible = elapsed != null
             }
 
             bannerText.observe(this@CallActivity) {
-                it?.let {
-                    binding.callBanner.text = it
-                    if (binding.callBanner.visibility != View.VISIBLE) {
-                        binding.callBanner.visibility = View.VISIBLE
-                        animations.show(binding.callBanner, true)
-                        animations.focus(binding.callBanner)
-                    }
-                } ?: run {
-                    animations.hide(
-                        binding.callBanner,
-                        ifVisible = true,
-                        goneOrInvisible = false
-                    )
-                }
+                binding.callBanner.text = it
+                binding.callBanner.isVisible = !it.isNullOrBlank()
             }
 
-            stateText.observe(this@CallActivity) {
-                val old = binding.callStateText.text.toString()
-                binding.callStateText.text = it
-                if (old != it) {
-                    animations.focus(binding.callStateText)
-                }
-            }
+            stateText.observe(this@CallActivity) { binding.callStateText.text = it }
 
             uiState.observe(this@CallActivity) {
-                when (it) {
-                    UIState.MULTI -> {
-                        showActiveLayout()
-                        binding.callActions.showMultiCallUI()
-                    }
-
-                    UIState.ACTIVE -> {
-                        showActiveLayout()
-                        binding.callActions.showSingleCallUI()
-                    }
-
-                    UIState.INCOMING -> {
-                        transitionLayoutTo(R.id.constraint_set_incoming_call)
-                    }
-
-                    else -> {
-                    }
-                }
+                val incoming = it == UIState.INCOMING
+                binding.callAnswerButton.isVisible = incoming
+                binding.callDeclineButton.isVisible = incoming
+                binding.callRejectButton.isVisible = !incoming
+                binding.callActions.isVisible = !incoming
+                if (it == UIState.MULTI) binding.callActions.showMultiCallUI()
+                else binding.callActions.showSingleCallUI()
             }
 
             isHoldEnabled.observe(this@CallActivity) {
@@ -208,6 +177,10 @@ class CallActivity : BaseActivity<CallViewState>() {
                 viewState.onAnswerClick()
             }
 
+            callDeclineButton.setOnClickListener {
+                viewState.onRejectClick()
+            }
+
             callRejectButton.setOnClickListener {
                 viewState.onRejectClick()
             }
@@ -220,17 +193,22 @@ class CallActivity : BaseActivity<CallViewState>() {
         dialpadViewState.char.observe(this) { it.ifNew?.let(viewState::onCharKey) }
     }
 
-    private fun showActiveLayout() {
-        transitionLayoutTo(R.id.constraint_set_active_call)
-        if (binding.callActions.visibility != View.VISIBLE) {
-            animations.show(binding.callActions, true)
-        }
+    private fun updateNumber() {
+        val number = viewState.number.value
+        binding.callNumberText.text = number
+        binding.callNumberText.isVisible =
+            !number.isNullOrBlank() && number != binding.callNameText.text.toString()
     }
 
-    private fun transitionLayoutTo(constraintRes: Int) {
-        if (binding.root.currentState != constraintRes) {
-            binding.root.transitionToState(constraintRes)
+    private fun updatePhoto() {
+        val uri = viewState.imageURI.value
+        val resource = viewState.imageRes.value
+        binding.callImage.apply {
+            if (uri != null) setImageURI(uri)
+            else setImageResource(resource ?: 0)
+            isVisible = drawable != null
         }
+        binding.callInitial.isVisible = !binding.callImage.isVisible
     }
 
     companion object {

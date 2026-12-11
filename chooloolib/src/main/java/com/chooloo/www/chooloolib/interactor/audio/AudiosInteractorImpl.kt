@@ -33,15 +33,8 @@ class AudiosInteractorImpl @Inject constructor(
             audioManager.ringerMode = if (value) RINGER_MODE_SILENT else RINGER_MODE_NORMAL
         }
 
-    override var isSpeakerOn: Boolean
-        get() = audioManager.isSpeakerphoneOn
-        set(value) {
-            audioManager.isSpeakerphoneOn = value
-        }
-
     override var audioMode: AudioMode
-        get() = AudioMode.values().associateBy(AudioMode::mode)
-            .getOrDefault(audioManager.mode, AudioMode.NORMAL)
+        get() = AudioMode.entries.firstOrNull { it.mode == audioManager.mode } ?: AudioMode.NORMAL
         set(value) {
             audioManager.mode = value.mode
         }
@@ -77,6 +70,7 @@ class AudiosInteractorImpl @Inject constructor(
     }
 
 
+    @Suppress("DEPRECATION") // The one-shot vibration API starts at 26.
     override fun vibrate(millis: Long) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             vibrator.vibrate(VibrationEffect.createOneShot(millis, DEFAULT_AMPLITUDE))

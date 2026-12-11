@@ -17,8 +17,8 @@ android {
 
     defaultConfig {
         applicationId "com.chooloo.www.koler"
-        versionCode 82
-        versionName "v1.6.1"
+        versionCode 83
+        versionName "2.0.0-alpha01"
         minSdk libs.versions.minSdk.get().toInteger()
         targetSdk libs.versions.targetSdk.get().toInteger()
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
@@ -43,8 +43,9 @@ android {
     }
 
     lint {
-        checkReleaseBuilds = false
+        checkReleaseBuilds = true
         abortOnError = false // report-only until the Phase 5 lint cleanup
+        warning "MissingTranslation" // Weblate translations may lag behind the English resources.
     }
 }
 

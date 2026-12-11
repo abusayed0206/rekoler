@@ -22,8 +22,17 @@ open class ContactsFragment @Inject constructor() :
 
         viewState.showContactEvent.observe(viewLifecycleOwner) { ev ->
             ev.ifNew?.let {
-                prompts.showFragment(fragmentFactory.getBriefContactFragment(it))
+                // show() commits later, so flush pending commits before checking: a double tap must not stack two cards
+                val fragmentManager = requireActivity().supportFragmentManager
+                fragmentManager.executePendingTransactions()
+                if (fragmentManager.findFragmentByTag(BRIEF_CONTACT_TAG) == null) {
+                    prompts.showFragment(fragmentFactory.getBriefContactFragment(it), BRIEF_CONTACT_TAG)
+                }
             }
         }
+    }
+
+    private companion object {
+        const val BRIEF_CONTACT_TAG = "brief_contact"
     }
 }

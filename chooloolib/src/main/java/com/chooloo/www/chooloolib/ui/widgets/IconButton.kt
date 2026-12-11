@@ -4,9 +4,9 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.ColorStateList
 import android.util.AttributeSet
-import android.widget.ImageButton
 import androidx.annotation.ColorInt
 import androidx.annotation.DrawableRes
+import androidx.appcompat.widget.AppCompatImageButton
 import androidx.core.graphics.ColorUtils
 import com.chooloo.www.chooloolib.R
 import com.google.android.material.R as MaterialR
@@ -14,7 +14,7 @@ import com.chooloo.www.chooloolib.util.getAttrColor
 
 
 @SuppressLint("CustomViewStyleable", "WrongConstant")
-class IconButton : ImageButton {
+class IconButton : AppCompatImageButton {
     @DrawableRes private var _iconDefault: Int? = null
     @DrawableRes private var _iconChecked: Int? = null
 

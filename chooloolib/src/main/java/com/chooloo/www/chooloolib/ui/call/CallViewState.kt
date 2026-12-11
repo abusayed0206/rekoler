@@ -13,11 +13,7 @@ import androidx.lifecycle.viewModelScope
 import com.chooloo.www.chooloolib.R
 import com.chooloo.www.chooloolib.api.service.CallService
 import com.chooloo.www.chooloolib.data.model.Call
-import com.chooloo.www.chooloolib.data.model.Call.State.ACTIVE
-import com.chooloo.www.chooloolib.data.model.Call.State.DISCONNECTED
-import com.chooloo.www.chooloolib.data.model.Call.State.DISCONNECTING
 import com.chooloo.www.chooloolib.data.model.Call.State.HOLDING
-import com.chooloo.www.chooloolib.data.model.Call.State.INCOMING
 import com.chooloo.www.chooloolib.data.model.Call.State.SELECT_PHONE_ACCOUNT
 import com.chooloo.www.chooloolib.data.model.CantHoldCallException
 import com.chooloo.www.chooloolib.data.model.CantMergeCallException
@@ -25,7 +21,6 @@ import com.chooloo.www.chooloolib.data.model.CantSwapCallException
 import com.chooloo.www.chooloolib.interactor.callaudio.CallAudiosInteractor
 import com.chooloo.www.chooloolib.interactor.callaudio.CallAudiosInteractor.AudioRoute
 import com.chooloo.www.chooloolib.interactor.calls.CallsInteractor
-import com.chooloo.www.chooloolib.interactor.color.ColorsInteractor
 import com.chooloo.www.chooloolib.interactor.phoneaccounts.PhonesInteractor
 import com.chooloo.www.chooloolib.interactor.proximity.ProximitiesInteractor
 import com.chooloo.www.chooloolib.interactor.string.StringsInteractor
@@ -45,7 +40,6 @@ import javax.inject.Inject
 @HiltViewModel
 class CallViewState @Inject constructor(
     private val calls: CallsInteractor,
-    private val colors: ColorsInteractor,
     private val phones: PhonesInteractor,
     private val strings: StringsInteractor,
     private val callAudios: CallAudiosInteractor,
@@ -57,13 +51,13 @@ class CallViewState @Inject constructor(
     CallActions.CallActionsListener {
 
     private val _name = MutableLiveData<String?>()
+    private val _number = MutableLiveData<String?>()
     private val _imageRes = MutableLiveData<Int?>()
     private val _uiState = MutableLiveData<UIState>(UIState.ACTIVE)
     private val _imageURI = MutableLiveData<Uri?>(null)
     private val _bannerText = MutableLiveData<String?>()
     private val _stateText = MutableLiveData<String?>()
     private val _elapsedTime = MutableLiveData<Long?>()
-    private val _stateTextColor = MutableLiveData<Int>()
 
     private val _isHoldEnabled = MutableLiveData<Boolean>()
     private val _isMuteEnabled = MutableLiveData<Boolean>()
@@ -84,13 +78,13 @@ class CallViewState @Inject constructor(
 
 
     val name = _name as LiveData<String?>
+    val number: LiveData<String?> = _number
     val imageRes: LiveData<Int?> = _imageRes
     val uiState = _uiState as LiveData<UIState>
     val imageURI = _imageURI as LiveData<Uri?>
     val bannerText = _bannerText as LiveData<String?>
     val stateText = _stateText as LiveData<String?>
     val elapsedTime = _elapsedTime as LiveData<Long?>
-    val stateTextColor = _stateTextColor as LiveData<Int>
 
     val isHoldEnabled = _isHoldEnabled as LiveData<Boolean>
     val isMuteEnabled = _isMuteEnabled as LiveData<Boolean>
@@ -249,6 +243,7 @@ class CallViewState @Inject constructor(
             identityJob?.cancel()
             _imageURI.value = null
             val number = identity.second
+            _number.value = number.takeUnless { call.isConference }
             _name.value = if (call.isConference) strings.getString(R.string.conference) else number
             if (!call.isConference) {
                 identityJob = viewModelScope.launch {
@@ -273,19 +268,6 @@ class CallViewState @Inject constructor(
             call.isIncoming -> _uiState.value = UIState.INCOMING
             calls.isMultiCall -> _uiState.value = UIState.MULTI
             else -> _uiState.value = UIState.ACTIVE
-        }
-
-        when (call.state) {
-            ACTIVE,
-            INCOMING -> _stateTextColor.value =
-                colors.getColor(R.color.on_positive)
-
-            HOLDING,
-            DISCONNECTING,
-            DISCONNECTED -> _stateTextColor.value =
-                colors.getColor(R.color.on_negative)
-
-            else -> _stateTextColor.value = colors.getColor(R.color.on_positive)
         }
 
         val prompt = if (call.state == SELECT_PHONE_ACCOUNT && !call.phoneAccountSelected) {
