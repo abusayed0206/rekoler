@@ -43,7 +43,7 @@ android {
     }
 
     lint {
-        checkReleaseBuilds = false
+        checkReleaseBuilds = true
         abortOnError = false // report-only until the Phase 5 lint cleanup
     }
 }
