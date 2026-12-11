@@ -103,7 +103,7 @@ class DialogsInteractorImpl @Inject constructor(
 
     override fun askForThemeMode(callback: (ThemeMode) -> Boolean) {
         askForChoice(
-            choices = ThemeMode.values().toList(),
+            choices = ThemeMode.entries,
             titleRes = R.string.hint_theme_mode,
             choiceCallback = callback::invoke,
             subtitleRes = R.string.explain_choose_theme_mode,
