@@ -6,8 +6,10 @@ import android.content.ClipboardManager
 import android.content.ContentResolver
 import android.content.Context
 import android.media.AudioManager
+import android.os.Build
 import android.os.PowerManager
 import android.os.Vibrator
+import android.os.VibratorManager
 import android.telecom.TelecomManager
 import android.telephony.SubscriptionManager
 import android.telephony.TelephonyManager
@@ -78,7 +80,11 @@ import dagger.hilt.components.SingletonComponent
 class ApplicationModule {
     @Provides
     fun provideVibrator(@ApplicationContext context: Context): Vibrator =
-        context.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            requireNotNull(context.getSystemService(VibratorManager::class.java)).defaultVibrator
+        } else {
+            requireNotNull(context.getSystemService(Vibrator::class.java))
+        }
 
     @Provides
     fun provideContentResolver(@ApplicationContext context: Context): ContentResolver =
