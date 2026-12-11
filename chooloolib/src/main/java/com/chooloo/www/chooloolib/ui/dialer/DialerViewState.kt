@@ -1,6 +1,7 @@
 package com.chooloo.www.chooloolib.ui.dialer
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.content.ClipboardManager
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
@@ -31,6 +32,7 @@ class DialerViewState @Inject constructor(
     private val recents: RecentsInteractor,
     private val navigations: NavigationsInteractor,
     private val sims: SimsInteractor,
+    private val permissionsInteractor: PermissionsInteractor,
 ) :
     DialpadViewState(permissions, audios, preferences, clipboardManager) {
 
@@ -61,9 +63,10 @@ class DialerViewState @Inject constructor(
     }
 
     /** SIMs are only offered when the device really has more than one to choose from. */
+    @SuppressLint("MissingPermission") // guarded by the permission check below
     private fun loadSimAccounts() {
         viewModelScope.launch {
-            val accounts = if (permissions.hasSelfPermission(Manifest.permission.READ_PHONE_STATE)) {
+            val accounts = if (permissionsInteractor.hasSelfPermission(Manifest.permission.READ_PHONE_STATE)) {
                 runCatching { sims.getSimAccounts() }.getOrDefault(emptyList())
             } else {
                 emptyList()
