@@ -12,6 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check release signing configuration
+        id: signing
         shell: bash
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -19,23 +20,36 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
+          # Without signing secrets the alpha ships the debug-signed APKs instead.
           for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
             if [[ -z "${!name}" ]]; then
-              echo "::error::Release signing secret $name is missing."
-              exit 1
+              echo "::warning::Release signing secret $name is missing; publishing debug-signed APKs."
+              echo "signed=false" >> "$GITHUB_OUTPUT"
+              exit 0
             fi
           done
+          echo "signed=true" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v5
+      - name: Build debug-signed APKs
+        if: steps.signing.outputs.signed != 'true'
+        run: |
+          chmod +x gradlew
+          ./gradlew :koler:assembleDebug :kontacts:assembleDebug --console=plain
+          mkdir release-apks
+          cp koler/build/outputs/apk/debug/koler-debug.apk "release-apks/rekoler-$GITHUB_REF_NAME-debug.apk"
+          cp kontacts/build/outputs/apk/debug/kontacts-debug.apk "release-apks/kontacts-$GITHUB_REF_NAME-debug.apk"
       - name: Build release APKs
+        if: steps.signing.outputs.signed == 'true'
         run: |
           chmod +x gradlew
           ./gradlew :koler:assembleRelease :kontacts:assembleRelease --console=plain
       - name: Sign and verify both APKs
+        if: steps.signing.outputs.signed == 'true'
         shell: bash
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
