@@ -44,6 +44,8 @@
     <!--region bottom dialog -->
     <style name="Chooloo.BottomSheet" parent="Theme.Material3.DayNight.BottomSheetDialog">
         <item name="android:backgroundDimAmount">0.1</item>
+        <!-- Without this the sheet window paints Material's default (lavender) status bar. -->
+        <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="bottomSheetStyle">@style/Chooloo.BottomDialog.BottomSheetStyle</item>
         <item name="elevationOverlayEnabled">false</item>
     </style>
