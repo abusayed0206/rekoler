@@ -54,14 +54,35 @@ class RecentsAdapterTest {
     @Test
     fun unknownCallerGetsPersonDrawableNotInitials() {
         bind(cachedName = "")
-        verify { holder.setImageIcon(person) }
+        verify(exactly = 0) { holder.setImageIcon(any<android.graphics.drawable.Drawable>()) }
         verify(exactly = 0) { holder.imageInitials = any() }
+        assertFullSizePersonAvatar()
+    }
+
+    @Test
+    fun numericCachedNameAlsoGetsPersonAvatar() {
+        bind(cachedName = "04..90", number = "04..90")
+        verify(exactly = 0) { holder.imageInitials = any() }
+        assertFullSizePersonAvatar()
+    }
+
+    private fun assertFullSizePersonAvatar() {
+        val image = holder.itemView.findViewById<com.google.android.material.imageview.ShapeableImageView>(
+            R.id.list_item_image
+        )
+        assertThat(image.visibility).isEqualTo(View.VISIBLE)
+        // any padding shrinks ShapeableImageView's circle mask and clears the avatar background
+        assertThat(listOf(image.paddingLeft, image.paddingTop, image.paddingRight, image.paddingBottom))
+            .containsExactly(0, 0, 0, 0)
+        assertThat(image.background).isNotNull()
+        val inset = image.drawable as android.graphics.drawable.InsetDrawable
+        assertThat(inset.drawable).isSameInstanceAs(person)
     }
 
     @Test
     fun cachedNameGetsInitials() {
         bind(cachedName = "John Doe")
-        verify { holder.imageInitials = "JD" }
+        verify { holder.imageInitials = "J" }
         verify(exactly = 0) { holder.setImageIcon(any<android.graphics.drawable.Drawable>()) }
     }
 

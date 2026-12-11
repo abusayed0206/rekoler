@@ -1,10 +1,14 @@
 package com.chooloo.www.chooloolib.adapter
 
 import android.content.Context
+import android.content.res.ColorStateList
+import android.graphics.drawable.Drawable
+import android.graphics.drawable.InsetDrawable
 import android.net.Uri
 import android.text.format.DateUtils
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.view.ViewCompat
@@ -16,11 +20,12 @@ import com.chooloo.www.chooloolib.di.module.MainScope
 import com.chooloo.www.chooloolib.interactor.animation.AnimationsInteractor
 import com.chooloo.www.chooloolib.interactor.drawable.DrawablesInteractor
 import com.chooloo.www.chooloolib.interactor.phoneaccounts.PhonesInteractor
+import com.chooloo.www.chooloolib.ui.call.callerInitial
 import com.chooloo.www.chooloolib.ui.list.LetterAvatar
+import com.google.android.material.imageview.ShapeableImageView
 import com.chooloo.www.chooloolib.ui.widgets.listitemholder.ListItemHolder
 import com.chooloo.www.chooloolib.util.getAttrColor
 import com.chooloo.www.chooloolib.util.getHoursString
-import com.chooloo.www.chooloolib.util.initials
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -80,10 +85,12 @@ class RecentsAdapter @Inject constructor(
             val cachedName = item.cachedName?.takeIf { it.isNotBlank() }
             val fallback = item.number.ifBlank { context.getString(R.string.recents_unknown_caller) }
             titleText = cachedName ?: fallback
-            if (cachedName == null) {
-                drawables.getDrawable(R.drawable.person)?.let(::setImageIcon)
+            // same rule as the call screen: no letter for a blank or number-like name
+            val initial = callerInitial(cachedName, item.number)
+            if (initial == null) {
+                drawables.getDrawable(R.drawable.person)?.let { showPersonAvatar(this, it) }
             } else {
-                imageInitials = cachedName.initials()
+                imageInitials = initial
             }
 
             // a hidden or private number cannot be called back
@@ -97,11 +104,30 @@ class RecentsAdapter @Inject constructor(
                 } ?: return@launch
                 val name = account.name?.takeIf { it.isNotBlank() } ?: cachedName ?: return@launch
                 titleText = name
-                imageInitials = name.initials()
+                callerInitial(name, item.number)?.let { imageInitials = it }
                 decorate(this@apply, item, name)
                 setImageUri(account.photoUri?.let(Uri::parse))
             }
         }
+    }
+
+    /**
+     * Full-size 40dp person avatar like the call screen's: the icon is inset by half its size.
+     * ListItemHolder.setImageIcon pads the view instead, and ShapeableImageView clips its circle
+     * to the padded area, which left a tiny glyph with no circle.
+     */
+    private fun showPersonAvatar(holder: ListItemHolder, person: Drawable) {
+        holder.itemView.findViewById<ShapeableImageView>(R.id.list_item_image).apply {
+            setContentPadding(0, 0, 0, 0)
+            setBackgroundResource(R.drawable.circle_background)
+            backgroundTintList = ColorStateList.valueOf(context.getAttrColor(MaterialR.attr.colorSurfaceVariant))
+            imageTintList = ColorStateList.valueOf(context.getAttrColor(MaterialR.attr.colorOnSurfaceVariant))
+            scaleType = ImageView.ScaleType.FIT_CENTER
+        }
+        holder.setImageDrawable(
+            InsetDrawable(person, person.intrinsicWidth / 2, person.intrinsicHeight / 2,
+                person.intrinsicWidth / 2, person.intrinsicHeight / 2)
+        )
     }
 
     /** Call-type icon and colour, avatar tint and the call-back label. */
