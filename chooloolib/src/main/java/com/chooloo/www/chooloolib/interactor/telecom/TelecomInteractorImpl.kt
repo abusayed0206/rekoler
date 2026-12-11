@@ -9,6 +9,8 @@ import android.os.Bundle
 import android.telecom.PhoneAccount
 import android.telecom.TelecomManager
 import android.telephony.TelephonyManager
+import android.widget.Toast
+import com.chooloo.www.chooloolib.R
 import androidx.annotation.RequiresPermission
 import com.chooloo.www.chooloolib.data.model.SimAccount
 import com.chooloo.www.chooloolib.util.CallUtils
@@ -26,29 +28,36 @@ class TelecomInteractorImpl @Inject constructor(
 ) : BaseObservable<TelecomInteractor.Listener>(), TelecomInteractor {
     private val SECRET_CODE_ACTION = "android.provider.Telephony.SECRET_CODE"
 
-    override fun handleMmi(code: String) = telecomManager.handleMmi(code)
+    override fun handleMmi(code: String): Boolean = try {
+        telecomManager.handleMmi(code)
+    } catch (_: SecurityException) {
+        false
+    }
 
     override fun handleSecretCode(code: String): Boolean {
         if (!PhoneNumberUtils.isSecretCode(code)) {
-            return false;
+            return false
         }
 
         val secretCode: String = code.substring(4, code.length - 4)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            telephonyManager.sendDialerSpecialCode(secretCode)
-        } else {
-            // System service call is not supported pre-O, so must use a broadcast for N-.
-            val intent = Intent(SECRET_CODE_ACTION, Uri.parse("android_secret_code://$secretCode"))
-            context.sendBroadcast(intent)
+        return try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                telephonyManager.sendDialerSpecialCode(secretCode)
+            } else {
+                val intent = Intent(SECRET_CODE_ACTION, Uri.parse("android_secret_code://$secretCode"))
+                context.sendBroadcast(intent)
+            }
+            true
+        } catch (_: SecurityException) {
+            false
         }
-        return true;
     }
 
     override fun handleSpecialChars(code: String) = handleMmi(code) || handleSecretCode(code)
 
     @RequiresPermission(Manifest.permission.CALL_PHONE)
     override fun callVoicemail() {
-        telecomManager.placeCall(Uri.fromParts(PhoneAccount.SCHEME_VOICEMAIL, "", null), Bundle())
+        placeCall(Uri.fromParts(PhoneAccount.SCHEME_VOICEMAIL, "", null), Bundle())
     }
 
     @RequiresPermission(allOf = [Manifest.permission.READ_PHONE_STATE, Manifest.permission.CALL_PHONE])
