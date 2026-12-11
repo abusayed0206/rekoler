@@ -45,6 +45,7 @@ android {
     lint {
         checkReleaseBuilds = true
         abortOnError = false // report-only until the Phase 5 lint cleanup
+        warning "MissingTranslation" // Weblate translations may lag behind the English resources.
     }
 }
 
