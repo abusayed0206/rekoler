@@ -15,7 +15,9 @@ import com.chooloo.www.chooloolib.interactor.telecom.TelecomInteractor
 import com.chooloo.www.chooloolib.ui.accounts.AccountsViewState
 import com.chooloo.www.chooloolib.ui.base.BaseFragment
 import com.chooloo.www.chooloolib.ui.briefcontact.menu.BriefContactMenuViewState
+import com.chooloo.www.chooloolib.ui.list.LetterAvatar
 import com.chooloo.www.chooloolib.ui.phones.PhonesViewState
+import com.chooloo.www.chooloolib.util.initials
 import com.chooloo.www.chooloolib.util.isRTL
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -68,19 +70,14 @@ open class BriefContactFragment @Inject constructor() : BaseFragment<BriefContac
 
             contactName.observe(viewLifecycleOwner) {
                 binding.briefContactTextName.text = it
+                binding.briefContactInitials.text = it?.initials()?.take(1) ?: ""
+                LetterAvatar.tint(binding.briefContactInitials, it)
                 it?.let(menuViewState::onContactName)
                 binding.briefContactNameLayout.layoutDirection =
                     if (it?.isRTL() == true) LAYOUT_DIRECTION_RTL else LAYOUT_DIRECTION_LTR
             }
 
-            contactNumber.observe(viewLifecycleOwner) {
-                binding.briefContactTextNumber.text = it
-            }
-
             contactImage.observe(viewLifecycleOwner) {
-                binding.briefContactImage.clearColorFilter()
-                binding.briefContactImage.backgroundTintList = null
-                binding.briefContactImage.imageTintList = null
                 binding.briefContactImage.isVisible = true
                 binding.briefContactImage.load(it)
             }
