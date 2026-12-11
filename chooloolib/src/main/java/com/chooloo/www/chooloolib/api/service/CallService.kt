@@ -32,7 +32,7 @@ class CallService : InCallService() {
     override fun onCreate() {
         super.onCreate()
         sInstance = this
-        callNotification.attach()
+        callNotification.attach(this)
     }
 
     override fun onDestroy() {
@@ -54,7 +54,7 @@ class CallService : InCallService() {
         callsRepository.addCall(call)
         callsInteractor.entryAddCall(call)
         if (!sIsActivityActive &&
-            (call.isDirectionOutgoing || (call.isIncoming && !callNotification.canNotify()))
+            (call.isDirectionOutgoing || (call.isIncoming && !callNotification.canNotifyIncoming()))
         ) {
             startCallActivity()
         }

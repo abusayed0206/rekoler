@@ -8,6 +8,8 @@
         tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_PHONE_CALL" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
 
@@ -28,9 +30,11 @@
         </activity>
         <activity
             android:name=".ui.permissions.PermissionRequestActivity"
+            android:exported="false"
             android:screenOrientation="unspecified" />
         <activity
             android:name=".ui.permissions.DefaultDialerRequestActivity"
+            android:exported="false"
             android:screenOrientation="unspecified" />
 
         <meta-data
