@@ -4,7 +4,6 @@ import android.Manifest.permission.READ_CONTACTS
 import android.Manifest.permission.WRITE_CONTACTS
 import com.chooloo.www.chooloolib.R
 import com.chooloo.www.chooloolib.interactor.dialog.DialogsInteractor
-import com.chooloo.www.chooloolib.interactor.permission.PermissionsInteractor
 import android.os.Bundle
 import androidx.fragment.app.viewModels
 import androidx.fragment.app.commit
@@ -29,7 +28,6 @@ class ContactFragment : BaseFragment<ContactViewState>() {
     lateinit var telecomInteractor: TelecomInteractor
 
 
-    @Inject lateinit var permissions: PermissionsInteractor
     @Inject lateinit var dialogs: DialogsInteractor
 
     override fun onSetup() {
