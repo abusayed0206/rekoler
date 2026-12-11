@@ -61,7 +61,6 @@
     <string name="call_status_phone_account">Selecione conta de telefone</string>
     <string name="pref_title_rate">Avaliar</string>
     <string name="pref_title_animations">Animações</string>
-    <string name="pref_title_app_color">Destacar a cor</string>
     <string name="pref_title_theme_mode">Tipo de tema</string>
     <string name="pref_title_email">Envie um e-mail</string>
     <string name="pref_title_report_bugs">Relatar falhas</string>

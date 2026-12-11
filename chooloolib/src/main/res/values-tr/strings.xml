@@ -29,7 +29,6 @@
     <string name="hint_animations">Animasyonları göster</string>
     <string name="hint_search_recents">Son aramaları ara</string>
     <string name="hint_search_contacts">Kişileri ara</string>
-    <string name="hint_compact_mode">Liste öğelerini sıkışık hale getir</string>
     <string name="hint_search_items">Kişileri ve son aramaları ara</string>
     <string name="hint_dialpad_vibrate">Tuş takımı tıklamalarında titret</string>
     <string name="hint_should_ask_sim">Her aramadan önce SIM sor</string>
@@ -63,9 +62,7 @@
     <string name="call_status_disconnecting">Arama sonlandırılıyor…</string>
     <string name="call_status_phone_account">Telefon hesabı seç</string>
     <string name="pref_title_rate">Değerlendir</string>
-    <string name="pref_title_compact">Sıkışık mod</string>
     <string name="pref_title_animations">Animasyonlar</string>
-    <string name="pref_title_app_color">Vurgu rengi</string>
     <string name="pref_title_theme_mode">Uygulama teması</string>
     <string name="pref_title_email">Bize e-posta gönder</string>
     <string name="pref_title_report_bugs">Hata bildir</string>

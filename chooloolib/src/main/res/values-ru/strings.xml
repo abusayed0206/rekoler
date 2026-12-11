@@ -32,7 +32,6 @@
     <string name="hint_animations">Показывать анимацию</string>
     <string name="hint_search_recents">Поиск в недавних</string>
     <string name="hint_search_contacts">Поиск в контактах</string>
-    <string name="hint_compact_mode">Компактные элементы списка</string>
     <string name="hint_search_items">Поиск контактов &amp; недавние</string>
     <string name="hint_dialpad_vibrate">Вибрация при наборе</string>
     <string name="hint_should_ask_sim">Спрашивать SIM-карту перед вызовом</string>
@@ -66,9 +65,7 @@
     <string name="call_status_disconnecting">Отсоединение...</string>
     <string name="call_status_phone_account">Выбрать аккаунт</string>
     <string name="pref_key_rate">rate</string>
-    <string name="pref_key_compact">compact</string>
     <string name="pref_key_ask_sim">ask_sim</string>
-    <string name="pref_key_color">accent_color</string>
     <string name="pref_key_animations">animations</string>
     <string name="pref_key_theme_mode">theme_mode</string>
     <string name="pref_key_report_bugs">report_bugs</string>
@@ -79,9 +76,7 @@
     <string name="pref_key_manage_blocked">manage_blocked</string>
     <string name="pref_key_dialpad_vibrate">dialpad_vibrate</string>
     <string name="pref_title_rate">Оценить</string>
-    <string name="pref_title_compact">Компактный режим</string>
     <string name="pref_title_animations">Анимации</string>
-    <string name="pref_title_app_color">Цветовой акцент</string>
     <string name="pref_title_theme_mode">Тема</string>
     <string name="pref_title_email">Напишите нам Email</string>
     <string name="pref_title_report_bugs">Сообщить об ошибке</string>

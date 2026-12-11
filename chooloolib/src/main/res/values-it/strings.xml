@@ -59,7 +59,6 @@
     <string name="call_status_phone_account">Seleziona account telefono</string>
     <string name="pref_title_rate">Vota</string>
     <string name="pref_title_animations">Animazioni</string>
-    <string name="pref_title_app_color">Colore in Rilievo</string>
     <string name="pref_title_theme_mode">Modalità Tema</string>
     <string name="pref_title_email">Inviaci un\'email</string>
     <string name="pref_title_report_bugs">Segnala Bug</string>

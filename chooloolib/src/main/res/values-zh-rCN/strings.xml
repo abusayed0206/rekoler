@@ -51,7 +51,6 @@
     <string name="call_status_phone_account">选择手机账号</string>
     <string name="pref_title_rate">速度</string>
     <string name="pref_title_animations">动效</string>
-    <string name="pref_title_app_color">主要颜色</string>
     <string name="pref_title_theme_mode">主题模式</string>
     <string name="content_description_empty_list_icon">空列表图标</string>
     <string name="content_description_favorite_star">星标</string>

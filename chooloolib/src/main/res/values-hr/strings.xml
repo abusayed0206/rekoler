@@ -26,7 +26,6 @@
     <string name="call_status_active">Poziv u tijeku</string>
     <string name="pref_title_rate">Ocijeni</string>
     <string name="pref_title_animations">Animacije</string>
-    <string name="pref_title_app_color">Boja teme</string>
     <string name="pref_title_email">Pošalji nam e-poštu</string>
     <string name="pref_title_report_bugs">Prijavi grešku</string>
     <string name="error_no_results">Nema rezultata :/</string>
