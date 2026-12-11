@@ -4,6 +4,9 @@ import androidx.fragment.app.viewModels
 import com.chooloo.www.chooloolib.databinding.SettingsBinding
 import com.chooloo.www.chooloolib.interactor.dialog.DialogsInteractor
 import com.chooloo.www.chooloolib.ui.base.BaseFragment
+import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -17,6 +20,15 @@ open class SettingsFragment @Inject constructor() : BaseFragment<SettingsViewSta
 
     @Inject lateinit var dialogs: DialogsInteractor
 
+
+    override fun onStart() {
+        super.onStart()
+        val sheet = (parentFragment as? BottomSheetDialogFragment)?.dialog as? BottomSheetDialog
+        sheet?.behavior?.apply {
+            skipCollapsed = true
+            state = BottomSheetBehavior.STATE_EXPANDED
+        }
+    }
 
     override fun onSetup() {
         adapter.apply {
