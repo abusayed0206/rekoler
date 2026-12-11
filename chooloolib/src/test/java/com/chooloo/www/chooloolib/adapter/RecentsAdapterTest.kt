@@ -99,7 +99,7 @@ class RecentsAdapterTest {
         val now = 10 * 24 * hour + 1 * hour // 01:00 on day 10
         assertThat(RecentsAdapter.daysAgo(now - 30 * 60_000L, now, utc)).isEqualTo(0) // 00:30 same day
         assertThat(RecentsAdapter.daysAgo(now - 2 * hour, now, utc)).isEqualTo(1) // 23:00 day before
-        assertThat(RecentsAdapter.daysAgo(now - 49 * hour, now, utc)).isEqualTo(3)
+        assertThat(RecentsAdapter.daysAgo(now - 50 * hour, now, utc)).isEqualTo(3) // 23:00 on day 7
     }
 
     @Test
