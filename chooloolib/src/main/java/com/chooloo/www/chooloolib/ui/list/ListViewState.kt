@@ -9,10 +9,11 @@ import com.chooloo.www.chooloolib.util.DataLiveEvent
 import com.chooloo.www.chooloolib.util.MutableDataLiveEvent
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
 
 abstract class ListViewState<ItemType>(
-    permissions: PermissionsInteractor
+    private val permissions: PermissionsInteractor
 ) : PermissionedViewState(permissions) {
     private var _isObserve: Boolean = true
     private var _itemsCollectJob: Job? = null
@@ -49,9 +50,17 @@ abstract class ListViewState<ItemType>(
     protected fun updateItemsFlow() {
         _itemsCollectJob?.cancel()
         if (_isObserve) {
+            // Search and dialer suggestions can filter before the permission UI attaches.
+            if (requiredPermissions.any { !permissions.hasSelfPermission(it) }) {
+                onItemsChanged(emptyList())
+                return
+            }
             _itemsCollectJob = viewModelScope.launch {
                 _itemsFlow = getItemsFlow(filter.value)
-                _itemsFlow?.collect(this@ListViewState::onItemsChanged)
+                _itemsFlow?.catch { error ->
+                    if (error !is SecurityException) throw error
+                    emit(emptyList())
+                }?.collect(this@ListViewState::onItemsChanged)
             }
         }
     }
