@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- not translated: chooloolib's localized app_name values would otherwise show "Koler" -->
+    <string name="rekoler_app_name" translatable="false">Rekoler</string>
     <string name="pref_title_default_page">Default Page</string>
     <string name="pref_title_ask_sim">Should ask for sim</string>
     <string name="pref_title_dialpad_tones">Dialpad click tones</string>

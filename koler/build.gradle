@@ -16,7 +16,7 @@ android {
     buildFeatures { viewBinding = true }
 
     defaultConfig {
-        applicationId "com.chooloo.www.koler"
+        applicationId "dev.abusayed.rekoler"
         versionCode 83
         versionName "2.0.0-alpha01"
         minSdk libs.versions.minSdk.get().toInteger()
