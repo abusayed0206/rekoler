@@ -33,6 +33,7 @@ import java.util.WeakHashMap
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import com.google.android.material.R as MaterialR
+import androidx.appcompat.R as AppCompatR
 
 class RecentsAdapter @Inject constructor(
     animations: AnimationsInteractor,
@@ -152,8 +153,8 @@ class RecentsAdapter @Inject constructor(
         }
 
         fun typeColorAttr(type: Int) = when (type) {
-            RecentAccount.TYPE_MISSED, RecentAccount.TYPE_REJECTED -> MaterialR.attr.colorError
-            RecentAccount.TYPE_INCOMING -> MaterialR.attr.colorPrimary
+            RecentAccount.TYPE_MISSED, RecentAccount.TYPE_REJECTED -> AppCompatR.attr.colorError
+            RecentAccount.TYPE_INCOMING -> AppCompatR.attr.colorPrimary
             RecentAccount.TYPE_OUTGOING -> MaterialR.attr.colorTertiary
             else -> MaterialR.attr.colorOnSurfaceVariant
         }

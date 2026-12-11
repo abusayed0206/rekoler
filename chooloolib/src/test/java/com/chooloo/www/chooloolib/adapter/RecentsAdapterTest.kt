@@ -87,9 +87,9 @@ class RecentsAdapterTest {
     @Test
     fun missedCallsUseTheErrorColour() {
         assertThat(RecentsAdapter.typeColorAttr(RecentAccount.TYPE_MISSED))
-            .isEqualTo(com.google.android.material.R.attr.colorError)
+            .isEqualTo(androidx.appcompat.R.attr.colorError)
         assertThat(RecentsAdapter.typeColorAttr(RecentAccount.TYPE_INCOMING))
-            .isNotEqualTo(com.google.android.material.R.attr.colorError)
+            .isNotEqualTo(androidx.appcompat.R.attr.colorError)
     }
 
     @Test

@@ -26,7 +26,7 @@ class PhonesAdapter @Inject constructor(
 
             setRightButtonIcon(R.drawable.call)
             itemView.findViewById<View>(R.id.list_item_right_button).contentDescription =
-                context.getString(R.string.content_description_call_number, label, item.number)
+                context.getString(R.string.content_description_call_phone, label, item.number)
         }
     }
 
