@@ -57,6 +57,14 @@ class DialerViewState @Inject constructor(
     val askForSimEvent = _askForSimEvent as LiveEvent
 
 
+    private val _typedNumber = MutableDataLiveEvent<String>()
+    val typedNumber: DataLiveEvent<String> = _typedNumber
+
+    override fun onCharClick(char: Char) {
+        super.onCharClick(char)
+        _typedNumber.call(text.value.orEmpty())
+    }
+
     override fun attach() {
         super.attach()
         // This ViewState is activity-scoped. Only an explicit choice overrides Telecom.

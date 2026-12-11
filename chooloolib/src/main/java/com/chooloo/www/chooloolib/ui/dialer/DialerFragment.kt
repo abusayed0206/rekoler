@@ -72,7 +72,9 @@ class DialerFragment @Inject constructor() : DialpadFragment() {
         viewState.apply {
             text.observe(viewLifecycleOwner) {
                 suggestionsViewState.onFilterChanged(it)
-                telecomInteractor.handleSpecialChars(it)
+            }
+            typedNumber.observe(viewLifecycleOwner) {
+                it.ifNew?.let(telecomInteractor::handleSpecialChars)
             }
 
             isSuggestionsVisible.observe(viewLifecycleOwner) {
@@ -146,8 +148,8 @@ class DialerFragment @Inject constructor() : DialpadFragment() {
 
         suggestionsViewState.items.observe(viewLifecycleOwner, viewState::onSuggestionsChanged)
 
-        // consume the initial number so a recreated view doesn't type it again
-        args.getString(ARG_NUMBER)?.forEach(viewState::onCharClick)
+        // Intent data is display input only. Never simulate special-code keypresses.
+        args.getString(ARG_NUMBER)?.takeIf { it.isNotEmpty() }?.let(viewState::onTextChanged)
         arguments?.remove(ARG_NUMBER)
 
         // child fragments survive view destruction; adding again would throw

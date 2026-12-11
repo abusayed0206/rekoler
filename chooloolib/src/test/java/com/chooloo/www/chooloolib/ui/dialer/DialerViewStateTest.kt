@@ -24,6 +24,18 @@ class DialerViewStateTest {
     @get:Rule val executor = InstantTaskExecutorRule()
 
     @Test
+    fun onlyAKeypressRequestsSpecialCodeHandling() {
+        val state = DialerViewState(
+            mockk(), mockk(relaxed = true), mockk(), mockk(), mockk(), mockk(), mockk(), mockk()
+        )
+        state.onTextChanged("*0490#")
+        assertNull(state.typedNumber.value)
+        state.onTextChanged("0490")
+        state.onCharClick('#')
+        assertEquals("0490#", state.typedNumber.value?.ifNew)
+    }
+
+    @Test
     fun redialKeepsTheDialpadEmptyWhenCallLogAccessIsDenied() {
         val permissions = mockk<PermissionsInteractor>()
         val recents = mockk<RecentsInteractor>()
