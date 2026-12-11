@@ -5,6 +5,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Space
+import androidx.appcompat.R as AppCompatR
 import androidx.recyclerview.widget.RecyclerView
 import com.chooloo.www.chooloolib.databinding.CallActionBinding
 import com.chooloo.www.chooloolib.ui.callactions.CallAction
@@ -66,7 +67,7 @@ class CallActionsAdapter(
 
         private val tonalBackground = color(MaterialR.attr.colorSecondaryContainer)
         private val tonalIcon = color(MaterialR.attr.colorOnSecondaryContainer)
-        private val filledBackground = color(MaterialR.attr.colorPrimary)
+        private val filledBackground = color(AppCompatR.attr.colorPrimary)
         private val filledIcon = color(MaterialR.attr.colorOnPrimary)
 
         private fun color(attribute: Int) = ColorStateList.valueOf(
