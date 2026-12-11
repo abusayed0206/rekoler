@@ -1,0 +1,1 @@
+Rekoler 2.0 alpha 2 fixes crashes when contacts or call history are missing or not permitted, makes the dialpad safer with external links and cursor editing, tightens Kontacts deletion checks, and keeps calls on your default SIM.

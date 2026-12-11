@@ -17,8 +17,8 @@ android {
 
     defaultConfig {
         applicationId "dev.abusayed.rekoler"
-        versionCode 83
-        versionName "2.0.0-alpha01"
+        versionCode 84
+        versionName "2.0.0-alpha02"
         minSdk libs.versions.minSdk.get().toInteger()
         targetSdk libs.versions.targetSdk.get().toInteger()
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
