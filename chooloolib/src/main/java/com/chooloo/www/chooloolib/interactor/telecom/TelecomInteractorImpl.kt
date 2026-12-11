@@ -66,6 +66,14 @@ class TelecomInteractorImpl @Inject constructor(
         simAccount?.phoneAccountHandle?.let {
             extras.putParcelable(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE, it)
         }
-        telecomManager.placeCall(CallUtils.getCallURI(number), extras)
+        placeCall(CallUtils.getCallURI(number), extras)
+    }
+
+    private fun placeCall(uri: Uri, extras: Bundle) {
+        try {
+            telecomManager.placeCall(uri, extras)
+        } catch (_: SecurityException) {
+            Toast.makeText(context, R.string.error_no_permissions_make_call, Toast.LENGTH_SHORT).show()
+        }
     }
 }
