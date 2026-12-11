@@ -55,13 +55,14 @@
     <style name="Chooloo.BottomDialog.BottomSheetStyle" parent="Widget.Material3.BottomSheet.Modal">
         <item name="shapeAppearanceOverlay">@style/Chooloo.BottomDialog.ShapeAppearanceOverlay
         </item>
+        <item name="backgroundTint">?attr/colorSurfaceContainerLow</item>
         <item name="behavior_peekHeight">600dp</item>
     </style>
 
     <style name="Chooloo.BottomDialog.ShapeAppearanceOverlay">
         <item name="android:windowTranslucentStatus">true</item>
-        <item name="cornerSizeTopRight">@dimen/corner_radius</item>
-        <item name="cornerSizeTopLeft">@dimen/corner_radius</item>
+        <item name="cornerSizeTopRight">?attr/shapeAppearanceCornerExtraLarge</item>
+        <item name="cornerSizeTopLeft">?attr/shapeAppearanceCornerExtraLarge</item>
         <item name="cornerFamily">rounded</item>
     </style>
     <!--endregion-->

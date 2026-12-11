@@ -59,7 +59,7 @@ class DialpadKey : LinearLayout {
             .getString(R.styleable.Chooloo_DialpadKey_digit)?.get(0) ?: '0'
 
         minimumWidth = context.getSizeInDp(48)
-        minimumHeight = context.getSizeInDp(48)
+        minimumHeight = context.getSizeInDp(64)
         isFocusable = true
     }
 

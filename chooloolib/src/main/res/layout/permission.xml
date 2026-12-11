@@ -3,45 +3,58 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:padding="@dimen/default_spacing">
 
     <ImageView
         android:id="@+id/no_permission_image"
         android:layout_width="@dimen/image_size_big"
         android:layout_height="@dimen/image_size_big"
-        android:contentDescription="TODO"
-        app:layout_constraintBottom_toTopOf="@id/no_permission_text"
+        android:contentDescription="@null"
+        app:layout_constraintBottom_toTopOf="@id/no_permission_title"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintVertical_chainStyle="packed"
         app:srcCompat="@drawable/person"
-        app:tint="?colorSurfaceVariant"
+        app:tint="?attr/colorSurfaceVariant"
         tools:tint="#000000" />
 
     <TextView
-        android:id="@+id/no_permission_text"
+        android:id="@+id/no_permission_title"
         style="@style/Chooloo.Text.Title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/default_spacing_small"
+        android:text="@string/permission_needed_title"
+        app:layout_constraintBottom_toTopOf="@id/no_permission_text"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/no_permission_image" />
+
+    <TextView
+        android:id="@+id/no_permission_text"
+        style="@style/TextAppearance.Material3.BodyMedium"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/default_spacing_small"
+        android:gravity="center"
+        android:textColor="?attr/colorOnSurfaceVariant"
         app:layout_constraintBottom_toTopOf="@id/no_permission_button"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/no_permission_image"
-        app:layout_constraintVertical_chainStyle="packed"
+        app:layout_constraintTop_toBottomOf="@id/no_permission_title"
         tools:text="@string/error_no_permissions_contacts" />
 
-    <Button
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/no_permission_button"
-        style="@style/Chooloo.Button.Primary"
+        style="@style/Widget.Material3.Button"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/default_spacing_small"
-        android:text="@string/grant"
-        android:visibility="gone"
+        android:layout_marginTop="@dimen/default_spacing"
+        android:text="@string/action_grant_permission"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/no_permission_text"
-        app:layout_constraintVertical_chainStyle="packed" />
+        app:layout_constraintTop_toBottomOf="@id/no_permission_text" />
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -2,6 +2,9 @@
 <resources>
 
     <!--region dialpad-->
+    <!-- the parent the other dialpad styles inherit from -->
+    <style name="Chooloo.Dialpad" />
+
     <style name="Chooloo.Dialpad.NumberField">
         <item name="android:layout_height">wrap_content</item>
         <item name="android:minHeight">56dp</item>

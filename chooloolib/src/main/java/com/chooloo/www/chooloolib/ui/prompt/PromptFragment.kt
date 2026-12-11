@@ -1,10 +1,14 @@
 package com.chooloo.www.chooloolib.ui.prompt
 
+import android.content.res.ColorStateList
 import android.os.Bundle
 import androidx.fragment.app.viewModels
 import com.chooloo.www.chooloolib.databinding.PromptBinding
 import com.chooloo.www.chooloolib.ui.base.BaseFragment
+import com.chooloo.www.chooloolib.util.getAttrColor
+import com.google.android.material.button.MaterialButton
 import dagger.hilt.android.AndroidEntryPoint
+import com.google.android.material.R as MaterialR
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -46,8 +50,27 @@ class PromptFragment @Inject constructor() : BaseFragment<PromptViewState>() {
             isActivated.observe(viewLifecycleOwner) {
                 binding.promptButtonNo.isActivated = !it
                 binding.promptButtonYes.isActivated = it
+                // the answer in use is filled, the other one stays quiet
+                styleButton(binding.promptButtonNo, !it)
+                styleButton(binding.promptButtonYes, it)
             }
         }
+    }
+
+    private fun styleButton(button: MaterialButton, isActivated: Boolean) {
+        val context = button.context
+        button.backgroundTintList = ColorStateList.valueOf(
+            context.getAttrColor(
+                if (isActivated) MaterialR.attr.colorPrimaryContainer
+                else MaterialR.attr.colorSurfaceVariant
+            )
+        )
+        button.setTextColor(
+            context.getAttrColor(
+                if (isActivated) MaterialR.attr.colorOnPrimaryContainer
+                else MaterialR.attr.colorOnSurfaceVariant
+            )
+        )
     }
 
     fun setOnItemClickListener(onItemClickListener: (Boolean) -> Boolean) {

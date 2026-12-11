@@ -9,4 +9,13 @@
     <string name="content_description_dialer_button">Open dialpad</string>
     <string name="notification_permission_offer">Allow notifications for incoming call alerts.</string>
     <string name="notification_permission_enable">Enable</string>
+
+    <string name="settings_section_dialpad">Dialpad</string>
+    <string name="settings_section_calls">Calls</string>
+    <string name="summary_dialpad_tones">Play a tone on every key</string>
+    <string name="summary_dialpad_vibrate">Vibrate on every key</string>
+    <string name="summary_group_recents">Group calls from the same person</string>
+    <string name="summary_clear_recents">Remove every call from the history</string>
+    <string name="summary_manage_blocked">Numbers that can\'t reach you</string>
+    <string name="pref_value_incoming_call_mode_full_screen">full_screen</string>
 </resources>
