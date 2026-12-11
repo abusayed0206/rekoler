@@ -1,6 +1,24 @@
-<com.chooloo.www.chooloolib.ui.widgets.IconButton xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/call_action_root"
-    style="@style/Chooloo.Button.Primary.Selectable"
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:padding="20dp" />
+    android:gravity="center_horizontal"
+    android:orientation="vertical">
+
+    <com.chooloo.www.chooloolib.ui.widgets.IconButton
+        android:id="@+id/call_action_root"
+        style="@style/Chooloo.Button.Primary.Selectable"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="20dp" />
+
+    <!-- The button carries the spoken label; this text is for sighted users only. -->
+    <TextView
+        android:id="@+id/call_action_label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:importantForAccessibility="no"
+        android:maxLines="1"
+        android:textAppearance="@style/Chooloo.Text.Caption" />
+</LinearLayout>

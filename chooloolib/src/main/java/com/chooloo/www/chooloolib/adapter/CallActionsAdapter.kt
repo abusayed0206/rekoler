@@ -77,14 +77,17 @@ class CallActionsAdapter : RecyclerView.Adapter<CallActionsAdapter.ViewHolder>()
         RecyclerView.ViewHolder(binding.root) {
 
         fun bind(callAction: CallAction, onClickListener: (CallAction) -> Unit = {}) {
+            val label = binding.root.context.getString(
+                callAction.activatedLabelRes?.takeIf { callAction.isActivated } ?: callAction.labelRes
+            )
+            binding.callActionLabel.text = label
+            binding.callActionLabel.isEnabled = callAction.isEnabled
             binding.callActionRoot.apply {
                 setDefaultIcon(callAction.tempIconRes ?: callAction.iconRes)
                 callAction.checkedIconRes?.let(::setCheckedIcon)
                 isEnabled = callAction.isEnabled
                 isActivated = callAction.isActivated
-                contentDescription = context.getString(
-                    callAction.activatedLabelRes?.takeIf { callAction.isActivated } ?: callAction.labelRes
-                )
+                contentDescription = label
                 setOnClickListener { onClickListener.invoke(callAction) }
             }
         }
