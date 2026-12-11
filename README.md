@@ -1,63 +1,65 @@
 <p align="center">
-	       <img src="./koler/src/main/ic_launcher-web.png" width=160 height=160>
+  <img src="./koler/src/main/ic_launcher-web.png" width="160" height="160" alt="Rekoler icon">
 </p>
 
-<h1 align="center">
-          Koler
-</h1>
+<h1 align="center">Rekoler</h1>
 
-<a href="https://hosted.weblate.org/engage/koler/">
-<img src="https://hosted.weblate.org/widgets/koler/-/svg-badge.svg" alt="Translation startus" />
-</a>
+<p align="center"><b>Another phone app revived.</b></p>
 
-<p align="center">
-         A dialer, but it's simple and looks pretty good honestly!
-</p>
+Rekoler is a free and open source Android dialer, revived from
+[Koler](https://github.com/Chooloo/koler) by Chooloo. The original project went
+quiet; Rekoler picks it up, modernises it and keeps it libre under the GPL-3.0.
 
-Copylefted libre MVVM Android app. \
-Designed with the user in mind. \
-Believe us we want to make it good, we use it ourselves.
+> **Alpha.** This is early software. Test it before you make it your default
+> phone app, and keep your stock dialer installed.
 
-## ☕ Support
-We, money, don't have.
-We, money, need.
-You, money, give.
-</br>
-You can donate with PayPal.
-[![Donate with PayPal](https://raw.githubusercontent.com/stefan-niedermann/paypal-donate-button/master/paypal-donate-button.png)](https://paypal.me/theroeiedri?locale.x=en_US)
+## What's new compared with Koler
 
-Or you can just buy the app from the Play store.
-You'll get constant updates without the need to get all the way here and download the release all by yourself and install the release all by yourself and then you realize you have a different package name so you contact me, but I really don't have time for this so I update it on Google Play and then you realize your installer doesn't work and then you realize your whole life is like this, miserable and not working but then you see a point of light in the distance so you run towards and and it's the "Buy" button in the Koler's page on Google Play, and your life is much improved.
+- Material 3 look across the main screen, contacts, recents, contact card,
+  dialpad, settings and the in-call screen.
+- Recents grouped by Today, Yesterday and date, with call-type icons and a
+  one-tap call back button.
+- Contacts with favourites first, coloured letter avatars and fast scrolling.
+- Call screen with clear labelled controls, a caller avatar fallback, hold,
+  swap, merge and audio routing.
+- Edge-to-edge layout, larger touch targets and TalkBack labels throughout.
+- Up-to-date toolchain: AGP 9, Kotlin 2, compileSdk 37, Material Components 1.14.
 
-## ⭐ Find this repository useful?
-Support it by joining [Stargazers](https://github.com/Chooloo/koler/stargazers) for this repository.
+## Install
 
-## 🏠 Join Telegram Group
-If you enjoy the app, wish to contribute or simply wish to be with like-minded people, come join us!!! It'll be fun :)
+Download the latest APK from
+[Releases](https://github.com/abusayed0206/rekoler/releases).
 
-<p align="center">
-  <a href="https://t.me/kolerOfficial">
-	<img src="https://img.shields.io/badge/Telegram-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white" alt="Join us on Telegram" height="60px">
-  </a>
-</p>
+- Application ID: `dev.abusayed.rekoler`. It installs next to Koler or any
+  other dialer; nothing is replaced.
+- Alpha builds are **debug-signed**. Later builds signed with a release key
+  will need a fresh install.
+- To use it for calls, open Rekoler and accept the "default phone app" prompt.
 
-## Translations
+## Build
 
-<a href="https://hosted.weblate.org/engage/koler/">
-<img src="https://hosted.weblate.org/widgets/koler/-/multi-auto.svg" alt="Translation status" />
-</a>
+Builds run on GitHub Actions (`.github/workflows/build.yml`): debug APKs, unit
+tests and lint on every push. Pushing a `v*` tag runs
+`.github/workflows/release.yml`, which publishes a pre-release with the APKs.
 
-## 👍 Support Availability
-We are aware the app needs more support and updates, due to feature requests and minor bugs.
-We are currently not fully available for supporting the app due to a lack of support (seeing as the app is gratis).
-We'll do our best to slowly push updates and add the requested features.
-If you want to help us and support us so we can put more of our attention towards the app, please consider supporting us (at the bottom of the page).
-Feel free to contact us for every little thing.
+Locally, with JDK 17+ and the Android SDK:
 
-## ⚙️ Install
-[<img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" alt="Git it on F-Droid" height="80">](https://f-droid.org/app/com.chooloo.www.koler)
-[<img src="https://play.google.com/intl/en_us/badges/images/generic/en_badge_web_generic.png" alt="Get it on Google Play" height="80">](https://play.google.com/store/apps/details?id=com.chooloo.www.koler)
-[<img src="https://github.com/machiav3lli/oandbackupx/blob/034b226cea5c1b30eb4f6a6f313e4dadcbb0ece4/badge_github.png" alt="Get it on GitHub" height="80">](https://github.com/Chooloo/koler/releases)
+```sh
+./gradlew :koler:assembleDebug
+./gradlew :chooloolib:testDebugUnitTest
+```
+
+The code layout is described in [CLAUDE.md](CLAUDE.md), and the current state,
+known issues and next steps are in [HANDOVER.md](HANDOVER.md).
+
+## Credits
+
+Rekoler is built on Koler by [Chooloo](https://github.com/Chooloo) and its
+contributors, and on its community translations. All credit for the original
+app goes to them.
 
 ## License
-[![GNU GPLv3 Image](https://www.gnu.org/graphics/gplv3-127x51.png)](https://www.gnu.org/licenses/gpl-3.0.en.html)
+
+[![GNU GPLv3](https://www.gnu.org/graphics/gplv3-127x51.png)](https://www.gnu.org/licenses/gpl-3.0.en.html)
+
+Rekoler is licensed under the GNU General Public License v3.0, like Koler.
