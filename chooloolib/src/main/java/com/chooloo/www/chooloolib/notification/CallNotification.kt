@@ -121,14 +121,16 @@ class CallNotification @Inject constructor(
     }
 
 
-    private fun action(call: Call, action: String, icon: Int, label: Int): NotificationCompat.Action {
+    private fun actionIntent(call: Call, action: String): PendingIntent {
         val intent = Intent(context, CallBroadcastReceiver::class.java).apply {
             this.action = action
             data = Uri.fromParts("koler-call", call.id, null)
         }
-        val pendingIntent = PendingIntent.getBroadcast(context, 0, intent, FLAG_IMMUTABLE)
-        return NotificationCompat.Action(icon, strings.getString(label), pendingIntent)
+        return PendingIntent.getBroadcast(context, 0, intent, FLAG_IMMUTABLE)
     }
+
+    private fun action(call: Call, action: String, icon: Int, label: Int) =
+        NotificationCompat.Action(icon, strings.getString(label), actionIntent(call, action))
 
     internal fun buildNotification(call: Call, title: String?): Notification {
         val channel = if (call.isIncoming) _channelImportanceHigh else _channelImportanceLow
@@ -149,17 +151,17 @@ class CallNotification @Inject constructor(
             .setName(title?.takeIf(String::isNotBlank) ?: strings.getString(R.string.recents_unknown_caller))
             .setImportant(true)
             .build()
-        val end = action(call, ACTION_HANGUP, R.drawable.call_end, R.string.action_hangup)
+        val end = actionIntent(call, ACTION_HANGUP)
         if (call.isIncoming) {
             if (!CallService.sIsActivityActive && preferences.incomingCallMode == IncomingCallMode.FULL_SCREEN &&
                 canUseFullScreenIntent()
             ) {
                 builder.setFullScreenIntent(_contentPendingIntent, true)
             }
-            val answer = action(call, ACTION_ANSWER, R.drawable.call, R.string.action_answer)
-            builder.setStyle(NotificationCompat.CallStyle.forIncomingCall(person, end.actionIntent, answer.actionIntent))
+            val answer = actionIntent(call, ACTION_ANSWER)
+            builder.setStyle(NotificationCompat.CallStyle.forIncomingCall(person, end, answer))
         } else {
-            builder.setStyle(NotificationCompat.CallStyle.forOngoingCall(person, end.actionIntent))
+            builder.setStyle(NotificationCompat.CallStyle.forOngoingCall(person, end))
             callAudios.isMuted?.let { isMuted ->
                 if (call.isCapable(CAPABILITY_MUTE)) {
                     builder.addAction(

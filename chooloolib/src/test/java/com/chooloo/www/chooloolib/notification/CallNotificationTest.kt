@@ -48,10 +48,10 @@ class CallNotificationTest {
         assertEquals(Notification.CallStyle::class.java.name, notification.extras.getString(Notification.EXTRA_TEMPLATE))
         assertEquals(
             listOf(CallBroadcastReceiver.ACTION_HANGUP, CallBroadcastReceiver.ACTION_ANSWER),
-            notification.actions.map { shadowOf(it.actionIntent).savedIntent.action }
+            requireNotNull(notification.actions).map { shadowOf(requireNotNull(it.actionIntent)).savedIntent.action }
         )
-        notification.actions.forEach {
-            assertEquals("call-id", shadowOf(it.actionIntent).savedIntent.data?.schemeSpecificPart)
+        requireNotNull(notification.actions).forEach {
+            assertEquals("call-id", shadowOf(requireNotNull(it.actionIntent)).savedIntent.data?.schemeSpecificPart)
         }
         assertNotNull(notification.fullScreenIntent)
     }
@@ -63,7 +63,7 @@ class CallNotificationTest {
         assertEquals(Notification.CallStyle::class.java.name, notification.extras.getString(Notification.EXTRA_TEMPLATE))
         assertEquals(
             listOf(CallBroadcastReceiver.ACTION_HANGUP),
-            notification.actions.map { shadowOf(it.actionIntent).savedIntent.action }
+            requireNotNull(notification.actions).map { shadowOf(requireNotNull(it.actionIntent)).savedIntent.action }
         )
     }
 
