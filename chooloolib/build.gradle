@@ -28,6 +28,10 @@ android {
             all {
                 // MockK appends to the bootstrap classpath, which prevents full class data sharing.
                 jvmArgs "-Xshare:off"
+                // Robolectric downloads its Android runtime jars at test time; repo1.maven.org
+                // intermittently refuses CI runners, so fetch from Google's Maven Central mirror.
+                systemProperty "robolectric.dependency.repo.id", "google-maven-central"
+                systemProperty "robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2"
             }
         }
     }
