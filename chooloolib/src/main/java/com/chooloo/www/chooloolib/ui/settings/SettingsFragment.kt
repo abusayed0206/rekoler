@@ -1,7 +1,6 @@
 package com.chooloo.www.chooloolib.ui.settings
 
 import androidx.fragment.app.viewModels
-import com.chooloo.www.chooloolib.R
 import com.chooloo.www.chooloolib.databinding.SettingsBinding
 import com.chooloo.www.chooloolib.interactor.dialog.DialogsInteractor
 import com.chooloo.www.chooloolib.ui.base.BaseFragment

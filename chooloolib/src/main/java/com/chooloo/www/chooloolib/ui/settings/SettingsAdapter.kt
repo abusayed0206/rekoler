@@ -15,8 +15,8 @@ import com.chooloo.www.chooloolib.databinding.SettingsItemBinding
 class SettingsAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
     private var _items: List<SettingsItem> = emptyList()
 
-    var onItemClick: (SettingsItem.Action) -> Unit = {}
-    var onToggle: (SettingsItem.Toggle, Boolean) -> Unit = {}
+    var onItemClick: (SettingsItem.Action) -> Unit = { }
+    var onToggle: (SettingsItem.Toggle, Boolean) -> Unit = { _, _ -> }
 
     @SuppressLint("NotifyDataSetChanged")
     var items: List<SettingsItem> = emptyList()
