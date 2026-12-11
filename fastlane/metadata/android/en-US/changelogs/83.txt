@@ -1,0 +1,1 @@
+Koler 2.0 alpha introduces a refreshed Material 3 interface with wallpaper colours on supported Android devices, improved call notifications with answer, decline and hang-up controls, and support for Android 16.

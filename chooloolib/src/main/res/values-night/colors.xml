@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="positive">#378a28</color>
+    <color name="positive">#215218</color>
     <color name="on_positive">#7cd46c</color>
-    <color name="negative">#d40a00</color>
+    <color name="negative">#760600</color>
     <color name="on_negative">#ff9e99</color>
 
     <color name="primary">#5bdbbe</color>
@@ -37,4 +37,17 @@
 
     <color name="background_variant">#3f4945</color>
     <color name="on_background_variant">#bfc9c4</color>
+
+    <color name="surface_dim">@color/surface</color>
+    <color name="surface_bright">#3A403E</color>
+    <color name="surface_container_lowest">#101412</color>
+    <color name="surface_container_low">#1D2220</color>
+    <color name="surface_container">#222825</color>
+    <color name="surface_container_high">#2D3431</color>
+    <color name="surface_container_highest">#373F3B</color>
+    <color name="outline">#89948F</color>
+    <color name="outline_variant">#3F4945</color>
+    <color name="surface_inverse">#E1E3E0</color>
+    <color name="on_surface_inverse">#2E3330</color>
+    <color name="primary_inverse">#4B635C</color>
 </resources>
