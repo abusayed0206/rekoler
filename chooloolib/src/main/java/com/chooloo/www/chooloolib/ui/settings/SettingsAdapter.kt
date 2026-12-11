@@ -60,7 +60,9 @@ class SettingsAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
         binding.settingsItemTitle.setText(item.titleRes)
         binding.settingsItemSummary.isVisible = item.summary != null
         binding.settingsItemSummary.text = item.summary
-        binding.settingsItemIcon.isVisible = item.iconRes != null
+        // the icon slot is always kept, so every title starts at the same place
+        binding.settingsItemIcon.visibility =
+            if (item.iconRes != null) View.VISIBLE else View.INVISIBLE
         item.iconRes?.let { binding.settingsItemIcon.setImageResource(it) }
 
         // the row (or its switch) is the single node a screen reader announces
