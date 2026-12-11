@@ -17,6 +17,8 @@
 > released [v1.7.0](https://github.com/Chooloo/koler/releases/tag/v1.7.0) in
 > November 2026 and is actively shipping fixes and features. If you want a
 > maintained dialer, use Koler.
+>
+> This repository is now archived and kept public as a record of the work.
 
 Rekoler is a free and open source Android dialer forked from
 [Koler](https://github.com/Chooloo/koler) by Chooloo. It modernises the UI and

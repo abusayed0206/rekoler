@@ -1,19 +1,43 @@
 # Rekoler handover
 
-State on 2026-12-11, at the first alpha (`v2.0.0-alpha01`). Read
+State on 2026-12-11, after the second alpha (`v2.0.0-alpha02`). Read
 [CLAUDE.md](CLAUDE.md) first for the module layout and architecture.
+
+## Status: archived
+
+This repository is **archived (read-only, still public)**. After both alphas
+shipped, the owner noticed that the original
+[Chooloo/koler](https://github.com/Chooloo/koler) is active again: v1.7.0
+was released on 2026-11-14 and its maintainer is still shipping fixes. That
+activity was not checked before this fork started. Rather than maintain a
+competing fork, work stops here; see the notice in the [README](README.md).
+
+Things worth knowing if anyone picks this up or ports work upstream:
+
+- Upstream's `integ` branch has moved its UI to **Jetpack Compose** (no XML
+  layouts) and requires Android 10 (minSdk 29). Rekoler's UI revamp is XML
+  Views with minSdk 25, so it cannot be merged upstream as is.
+- Fixes that could be offered upstream as small PRs, after checking each
+  against upstream `integ`: dial intents from other apps triggering special
+  dialer codes, crashes on null contact or call log data, list queries running
+  without permission, Kontacts deletion and access checks, spoken labels on
+  call controls that follow their state, and the Robolectric runtime mirror
+  for CI.
+- The owner's test phone now runs upstream Koler v1.7.0; both Rekoler
+  builds were uninstalled from it.
 
 ## Where things are
 
 - **Repo:** `github.com/abusayed0206/rekoler` (renamed from the `koler` fork of
   `Chooloo/koler`). Default branch `master`.
-- **Branches:** `master` holds everything released. `phase3` was the
-  integration branch for the revamp and is now merged into `master`. Old
-  worker branches (`abusayed0206/revamp-*`, `worktree-agent-*`) are merged and
-  can be deleted.
+- **Branches:** `master` is the only branch and holds everything released.
+  `phase3` (the revamp integration branch) and all worker branches were merged
+  and then deleted. One unmerged branch, `fix-outgoing-call-drop` (defensive
+  decline/end-call split, tip `13ec2ec7`), was dropped on purpose because the
+  bug it targeted turned out to be the owner ending test calls.
 - **App:** module `koler`, application ID `dev.abusayed.rekoler`, label
   "Rekoler" (string `rekoler_app_name` in `koler/src/main/res/values/strings.xml`,
-  untranslated on purpose). Version `2.0.0-alpha01`, versionCode 83. The code
+  untranslated on purpose). Version `2.0.0-alpha02`, versionCode 84. The code
   namespace is still `com.chooloo.www.koler`; that is internal and does not need
   to change.
 - **Kontacts** (module `kontacts`) still ships as `com.chooloo.www.kontacts`,
@@ -83,9 +107,15 @@ State on 2026-12-11, at the first alpha (`v2.0.0-alpha01`). Read
 
 ## Known issues and open work
 
-### 1. Dialpad gets stuck when opening (reported, not fixed)
+### 1. Dialpad gets stuck when opening (reported, not reproduced, not fixed)
 
 The owner reports that the dialpad sheet sometimes freezes while it opens.
+
+Retest on alpha02 (release APK, Pixel 10a, Rekoler as default dialer, phone
+permissions granted): three opens in a row were each fully visible within
+about 1.4 to 1.6 seconds, with one 30-frame jank on the first open and no
+hang. The permission lead below remains the most likely cause when the phone
+permissions are not yet granted.
 
 What I saw on the phone (Koler 2.0.0-alpha01 debug build installed at 22:25):
 
@@ -140,11 +170,22 @@ Possible fixes to try: request permissions before showing the sheet (in
   from the README; translation sync for Rekoler is not set up.
 - Kontacts was not renamed or revamped.
 
-## Next steps, in order
+## Releases
 
-1. Run the device check list on the alpha and file what fails.
-2. Fix the dialpad stuck issue (above).
-3. Add release signing and cut `v2.0.0-alpha02`.
-4. Update the fastlane metadata, screenshots and icon for Rekoler, and decide
-   on F-Droid submission.
-5. Lint cleanup, then set `abortOnError = true`.
+- `v2.0.0-alpha01` (Rekoler) and `2.0.0-alpha01-debug` (Koler-named debug
+  build): first alpha of the revamp.
+- `v2.0.0-alpha02` (Rekoler, versionCode 84, debug-signed): adds seven
+  pre-release review fixes (special codes from external dial intents, null
+  provider data, permission-gated list queries, redial without call log
+  access, dialpad cursor filtering, Kontacts deletion and access checks).
+  Tested on the Pixel 10a from the release APK: main screens, search, Recents
+  call back, dialpad (three opens), expanded settings, and a call to 04..90
+  with mute, speaker, hold, keypad DTMF and end call all passed with no
+  crash. Incoming calls, Bluetooth audio, 200% font size and TalkBack were
+  not tested.
+
+## Next steps
+
+None planned; the repository is archived. If it is ever revived, rebase on
+upstream `integ` first, then fix the dialpad issue, add release signing, and
+update the fastlane metadata for Rekoler.
