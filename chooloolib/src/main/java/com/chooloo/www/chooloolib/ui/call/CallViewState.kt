@@ -53,7 +53,6 @@ class CallViewState @Inject constructor(
     private val _name = MutableLiveData<String?>()
     private val _number = MutableLiveData<String?>()
     private val _avatarInitial = MutableLiveData<String?>()
-    private val _imageRes = MutableLiveData<Int?>()
     private val _uiState = MutableLiveData<UIState>(UIState.ACTIVE)
     private val _imageURI = MutableLiveData<Uri?>(null)
     private val _bannerText = MutableLiveData<String?>()
@@ -81,7 +80,6 @@ class CallViewState @Inject constructor(
     val name = _name as LiveData<String?>
     val number: LiveData<String?> = _number
     val avatarInitial: LiveData<String?> = _avatarInitial
-    val imageRes: LiveData<Int?> = _imageRes
     val uiState = _uiState as LiveData<UIState>
     val imageURI = _imageURI as LiveData<Uri?>
     val bannerText = _bannerText as LiveData<String?>
@@ -237,7 +235,6 @@ class CallViewState @Inject constructor(
         _currentCallId = call.id
         updateHeldCallBanner(call)
         displayCallTime()
-        _imageRes.value = R.drawable.corporate_fare.takeIf { call.isEnterprise }
 
         val identity = Triple(call.id, call.number, call.isConference)
         if (identity != displayedCall) {
@@ -253,7 +250,8 @@ class CallViewState @Inject constructor(
                     val account = phones.lookupAccount(number)
                     _imageURI.value = account?.photoUri?.let(Uri::parse)
                     _name.value = account?.displayString ?: number
-                    _avatarInitial.value = callerInitial(account?.name?.takeUnless { number.isNullOrBlank() }, number)
+                    val contactName = account?.name.takeUnless { number.isNullOrBlank() }
+                    _avatarInitial.value = callerInitial(contactName, number)
                 }
             }
         }

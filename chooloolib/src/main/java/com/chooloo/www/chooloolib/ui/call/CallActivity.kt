@@ -70,7 +70,6 @@ class CallActivity : BaseActivity<CallViewState>() {
                 updateAvatarFallback()
             }
             imageURI.observe(this@CallActivity) { updatePhoto() }
-            imageRes.observe(this@CallActivity) { updatePhoto() }
 
             elapsedTime.observe(this@CallActivity) { elapsed ->
                 binding.callTimeText.text = elapsed?.let { DateUtils.formatElapsedTime(it / 1000) }
@@ -200,11 +199,8 @@ class CallActivity : BaseActivity<CallViewState>() {
     }
 
     private fun updatePhoto() {
-        val uri = viewState.imageURI.value
-        val resource = viewState.imageRes.value
         binding.callImage.apply {
-            if (uri != null) setImageURI(uri)
-            else setImageResource(resource ?: 0)
+            setImageURI(viewState.imageURI.value)
             isVisible = drawable != null
         }
         updateAvatarFallback()
