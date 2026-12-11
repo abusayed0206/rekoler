@@ -3,9 +3,14 @@ package com.chooloo.www.koler.ui.main
 import android.Manifest.permission.POST_NOTIFICATIONS
 import android.content.Intent
 import android.os.Build
+import android.os.Bundle
 import android.view.MotionEvent
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import androidx.viewpager2.widget.ViewPager2
 import com.chooloo.www.chooloolib.R
@@ -47,8 +52,28 @@ class MainActivity : BaseActivity<MainViewState>() {
     @Inject lateinit var choolooFragmentFactory: ChoolooFragmentFactory
 
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
+        super.onCreate(savedInstanceState)
+        // attach() resets to the default page; keep the user's tab across rotation and process death
+        savedInstanceState?.getInt(KEY_PAGE, -1)?.takeIf { it >= 0 }?.let(viewState::onPageSelected)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(KEY_PAGE, binding.mainViewPager.currentItem)
+    }
+
     override fun onSetup() {
         screens.disableKeyboard()
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { root, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            root.updatePadding(bars.left, bars.top, bars.right, bars.bottom)
+            WindowInsetsCompat.CONSUMED
+        }
 
         binding.apply {
             mainMenuButton.setOnClickListener {
@@ -139,5 +164,6 @@ class MainActivity : BaseActivity<MainViewState>() {
 
     private companion object {
         const val NOTIFICATION_OFFER_SHOWN = "notification_offer_shown"
+        const val KEY_PAGE = "main_page"
     }
 }
