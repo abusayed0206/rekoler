@@ -11,10 +11,10 @@ sealed class SettingsItem {
     abstract val titleRes: Int
 
     /** The secondary text shown under the title. */
-    val summary: CharSequence? get() = null
+    open val summary: CharSequence? get() = null
 
     /** The leading icon of the row. */
-    val iconRes: Int? get() = null
+    open val iconRes: Int? get() = null
 
     /** A section title. */
     data class Header(@StringRes override val titleRes: Int) : SettingsItem()
