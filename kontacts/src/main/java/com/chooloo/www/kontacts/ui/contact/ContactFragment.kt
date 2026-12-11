@@ -1,7 +1,11 @@
 package com.chooloo.www.kontacts.ui.contact
 
+import android.Manifest.permission.READ_CONTACTS
+import android.Manifest.permission.WRITE_CONTACTS
+import com.chooloo.www.chooloolib.R
+import com.chooloo.www.chooloolib.interactor.dialog.DialogsInteractor
 import android.os.Bundle
-import androidx.fragment.app.activityViewModels
+import androidx.fragment.app.viewModels
 import androidx.fragment.app.commit
 import com.chooloo.www.chooloolib.interactor.prompt.PromptsInteractor
 import com.chooloo.www.chooloolib.interactor.telecom.TelecomInteractor
@@ -13,7 +17,7 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class ContactFragment : BaseFragment<ContactViewState>() {
     override val contentView by viewLazy { binding.root }
-    override val viewState: ContactViewState by activityViewModels()
+    override val viewState: ContactViewState by viewModels()
 
     private val binding by viewLazy { ContactBinding.inflate(layoutInflater) }
 
@@ -24,7 +28,14 @@ class ContactFragment : BaseFragment<ContactViewState>() {
     lateinit var telecomInteractor: TelecomInteractor
 
 
+    @Inject lateinit var dialogs: DialogsInteractor
+
     override fun onSetup() {
+        if (!permissions.hasSelfPermission(READ_CONTACTS)) {
+            viewState.onError(R.string.error_no_permissions_contacts)
+            viewState.onFinish()
+            return
+        }
         viewState.apply {
             contactId.observe(viewLifecycleOwner, ::setRawContactsFragment)
 
@@ -50,7 +61,17 @@ class ContactFragment : BaseFragment<ContactViewState>() {
         binding.apply {
             contactButtonSms.setOnClickListener { viewState.onSmsClick() }
             contactButtonEdit.setOnClickListener { viewState.onEditClick() }
-            contactButtonDelete.setOnClickListener { viewState.onDeleteClick() }
+            contactButtonDelete.contentDescription = getString(R.string.action_delete_contact)
+            contactButtonDelete.setOnClickListener {
+                val state = viewState
+                dialogs.askForValidation(R.string.explain_delete_contact) { confirmed ->
+                    if (confirmed && isAdded) {
+                        permissions.runWithPermissions(WRITE_CONTACTS) { granted ->
+                            if (granted && isAdded) state.onDeleteClick()
+                        }
+                    }
+                }
+            }
             contactButtonHistory.setOnClickListener { viewState.onHistoryClick() }
             contactButtonWhatsapp.setOnClickListener { viewState.onWhatsappClick() }
         }

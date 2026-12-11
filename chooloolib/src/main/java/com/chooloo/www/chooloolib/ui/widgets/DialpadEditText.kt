@@ -38,7 +38,7 @@ class DialpadEditText : AppCompatEditText {
 
     override fun setText(text: CharSequence?, type: BufferType?) {
         super.setText(text, type)
-        text?.length?.let { setSelection(it) }
+        if (text != null) setSelection(length())
     }
 
     override fun onTextContextMenuItem(id: Int): Boolean {

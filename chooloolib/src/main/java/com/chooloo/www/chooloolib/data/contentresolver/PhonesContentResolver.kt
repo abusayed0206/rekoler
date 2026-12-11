@@ -36,9 +36,9 @@ class PhonesContentResolver(
     override fun convertCursorToItem(cursor: Cursor) = PhoneAccount(
         type = cursor.getInt(cursor.getColumnIndex(Phone.TYPE)),
         label = cursor.getString(cursor.getColumnIndex(Phone.LABEL)),
-        number = cursor.getString(cursor.getColumnIndex(Phone.NUMBER)),
+        number = cursor.getString(cursor.getColumnIndex(Phone.NUMBER)).orEmpty(),
         contactId = cursor.getLong(cursor.getColumnIndex(Phone.CONTACT_ID)),
-        displayName = cursor.getString(cursor.getColumnIndex(Phone.DISPLAY_NAME_PRIMARY)),
-        normalizedNumber = cursor.getString(cursor.getColumnIndex(Phone.NORMALIZED_NUMBER))
+        displayName = cursor.getString(cursor.getColumnIndex(Phone.DISPLAY_NAME_PRIMARY)).orEmpty(),
+        normalizedNumber = cursor.getString(cursor.getColumnIndex(Phone.NORMALIZED_NUMBER)).orEmpty()
     )
 }
