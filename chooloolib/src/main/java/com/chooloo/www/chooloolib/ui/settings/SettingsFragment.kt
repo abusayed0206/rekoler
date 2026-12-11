@@ -19,8 +19,6 @@ open class SettingsFragment @Inject constructor() : BaseFragment<SettingsViewSta
 
 
     override fun onSetup() {
-        super.onSetup()
-
         adapter.apply {
             onItemClick = { item -> viewState.onSettingsAction(item.action) }
             onToggle = { item, checked -> viewState.onSettingsToggle(item.action, checked) }
