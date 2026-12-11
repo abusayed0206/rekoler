@@ -90,6 +90,12 @@
     <string name="call_action_unmute">Unmute</string>
     <string name="call_action_speaker">Speaker</string>
     <string name="call_action_speaker_off">Off Speaker</string>
+    <string name="call_action_add">Add call</string>
+    <string name="call_action_hold">Hold</string>
+    <string name="call_action_unhold">Resume</string>
+    <string name="call_action_keypad">Keypad</string>
+    <string name="call_action_merge">Merge calls</string>
+    <string name="call_action_swap">Swap calls</string>
     <!--endregion-->
 
     <string name="call_action_id_add">call_action_add</string>

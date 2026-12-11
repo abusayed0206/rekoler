@@ -173,6 +173,7 @@ class CallActions : ConstraintLayout {
         object : CallAction() {
             override val iconRes = R.drawable.dialpad
             override val idRes = R.string.call_action_id_keypad
+            override val labelRes = R.string.call_action_keypad
         }
     }
 
@@ -180,6 +181,7 @@ class CallActions : ConstraintLayout {
         object : CallAction() {
             override val iconRes = R.drawable.add
             override val idRes = R.string.call_action_id_add
+            override val labelRes = R.string.call_action_add
         }
     }
 
@@ -188,6 +190,8 @@ class CallActions : ConstraintLayout {
             override val iconRes = R.drawable.mic
             override val checkedIconRes = R.drawable.mic_off
             override val idRes = R.string.call_action_id_mute
+            override val labelRes = R.string.call_action_mute
+            override val activatedLabelRes = R.string.call_action_unmute
         }
     }
     private val callActionSpeaker by lazy {
@@ -195,6 +199,8 @@ class CallActions : ConstraintLayout {
             override val iconRes = R.drawable.volume_down
             override val checkedIconRes = R.drawable.volume_up
             override val idRes = R.string.call_action_id_speaker
+            override val labelRes = R.string.call_action_speaker
+            override val activatedLabelRes = R.string.call_action_speaker_off
         }
     }
 
@@ -202,6 +208,8 @@ class CallActions : ConstraintLayout {
         object : CallAction() {
             override val iconRes = R.drawable.pause
             override val idRes = R.string.call_action_id_hold
+            override val labelRes = R.string.call_action_hold
+            override val activatedLabelRes = R.string.call_action_unhold
             override val checkedIconRes = R.drawable.play_arrow
         }
     }
@@ -210,6 +218,7 @@ class CallActions : ConstraintLayout {
         object : CallAction() {
             override val iconRes = R.drawable.call_merge
             override val idRes = R.string.call_action_id_merge
+            override val labelRes = R.string.call_action_merge
         }
     }
 
@@ -217,6 +226,7 @@ class CallActions : ConstraintLayout {
         object : CallAction() {
             override val iconRes = R.drawable.swap_calls
             override val idRes = R.string.call_action_id_swap
+            override val labelRes = R.string.call_action_swap
         }
     }
 }

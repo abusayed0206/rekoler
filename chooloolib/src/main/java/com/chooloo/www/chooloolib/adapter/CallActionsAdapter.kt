@@ -82,6 +82,9 @@ class CallActionsAdapter : RecyclerView.Adapter<CallActionsAdapter.ViewHolder>()
                 callAction.checkedIconRes?.let(::setCheckedIcon)
                 isEnabled = callAction.isEnabled
                 isActivated = callAction.isActivated
+                contentDescription = context.getString(
+                    callAction.activatedLabelRes?.takeIf { callAction.isActivated } ?: callAction.labelRes
+                )
                 setOnClickListener { onClickListener.invoke(callAction) }
             }
         }
