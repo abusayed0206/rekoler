@@ -17,8 +17,8 @@ android {
 
     defaultConfig {
         applicationId "com.chooloo.www.kontacts"
-        versionCode 1
-        versionName "1.0"
+        versionCode 83
+        versionName "2.0.0-alpha01"
         minSdk libs.versions.minSdk.get().toInteger()
         targetSdk libs.versions.targetSdk.get().toInteger()
     }

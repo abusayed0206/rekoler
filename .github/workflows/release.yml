@@ -1,0 +1,78 @@
+name: Alpha release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check release signing configuration
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Release signing secret $name is missing."
+              exit 1
+            fi
+          done
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Build release APKs
+        run: |
+          chmod +x gradlew
+          ./gradlew :koler:assembleRelease :kontacts:assembleRelease --console=plain
+      - name: Sign and verify both APKs
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          umask 077
+          keystore=$(mktemp)
+          trap 'rm -f "$keystore"' EXIT
+          if ! printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$keystore"; then
+            echo "::error::Release keystore is not valid base64."
+            exit 1
+          fi
+          apksigner=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)
+          if [[ -z "$apksigner" ]]; then
+            echo "::error::Android SDK Build Tools did not provide apksigner."
+            exit 1
+          fi
+          mkdir release-apks
+          for app in koler kontacts; do
+            if ! "$apksigner" sign --ks "$keystore" --ks-key-alias "$KEY_ALIAS" \
+                --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD \
+                --out "release-apks/$app-release.apk" \
+                "$app/build/outputs/apk/release/$app-release-unsigned.apk" >/dev/null 2>&1; then
+              echo "::error::Could not sign the $app APK. Check release signing configuration."
+              exit 1
+            fi
+            "$apksigner" verify "release-apks/$app-release.apk"
+          done
+      - name: Publish GitHub pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release edit "$GITHUB_REF_NAME" --prerelease
+            gh release upload "$GITHUB_REF_NAME" release-apks/*.apk --clobber
+          else
+            gh release create --verify-tag --prerelease --generate-notes -- "$GITHUB_REF_NAME" release-apks/*.apk
+          fi
