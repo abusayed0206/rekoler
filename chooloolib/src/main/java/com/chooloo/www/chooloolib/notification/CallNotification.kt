@@ -130,7 +130,7 @@ class CallNotification @Inject constructor(
         return NotificationCompat.Action(icon, strings.getString(label), pendingIntent)
     }
 
-    private fun buildNotification(call: Call, title: String?): Notification {
+    internal fun buildNotification(call: Call, title: String?): Notification {
         val channel = if (call.isIncoming) _channelImportanceHigh else _channelImportanceLow
         val builder = NotificationCompat.Builder(context, channel.id)
             .setWhen(0)
