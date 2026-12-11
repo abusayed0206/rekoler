@@ -14,6 +14,14 @@ class DialpadKeyTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
 
     @Test
+    fun dialpadPlacesCursorAfterFilteredText() {
+        val field = DialpadEditText(context)
+        field.setText("04-90")
+        assertThat(field.text.toString()).isEqualTo("0490")
+        assertThat(field.selectionStart).isEqualTo(4)
+    }
+
+    @Test
     fun digitIsSpokenWithItsLetters() {
         val key = DialpadKey(context)
         key.char = '2'
