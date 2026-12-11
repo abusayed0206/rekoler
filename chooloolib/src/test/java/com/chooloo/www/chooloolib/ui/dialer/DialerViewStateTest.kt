@@ -4,6 +4,7 @@ import androidx.arch.core.executor.testing.InstantTaskExecutorRule
 import com.chooloo.www.chooloolib.data.model.SimAccount
 import com.chooloo.www.chooloolib.interactor.permission.PermissionsInteractor
 import com.chooloo.www.chooloolib.interactor.sim.SimsInteractor
+import com.chooloo.www.chooloolib.interactor.recents.RecentsInteractor
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -12,6 +13,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Rule
@@ -20,6 +22,24 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class DialerViewStateTest {
     @get:Rule val executor = InstantTaskExecutorRule()
+
+    @Test
+    fun redialKeepsTheDialpadEmptyWhenCallLogAccessIsDenied() {
+        val permissions = mockk<PermissionsInteractor>()
+        val recents = mockk<RecentsInteractor>()
+        val state = DialerViewState(
+            mockk(), mockk(), mockk(), permissions, recents, mockk(), mockk(), permissions
+        )
+        every { permissions.hasSelfPermission(android.Manifest.permission.READ_CALL_LOG) } returns false
+        state.onCallClick()
+        assertEquals("", state.text.value)
+
+        every { permissions.hasSelfPermission(android.Manifest.permission.READ_CALL_LOG) } returns true
+        every { recents.getLastOutgoingCall() } throws SecurityException()
+        state.onCallClick()
+        assertEquals("", state.text.value)
+        assertNull(state.callNumberEvent.value)
+    }
 
     @Test
     fun onlyAnExplicitChoiceOverridesTelecomForOneCall() {

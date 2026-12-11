@@ -108,7 +108,13 @@ class DialerViewState @Inject constructor(
 
     fun onCallClick() {
         if (text.value?.isEmpty() == true) {
-            _text.value = recents.getLastOutgoingCall()
+            if (!permissionsInteractor.hasSelfPermission(Manifest.permission.READ_CALL_LOG)) return
+            _text.value = try {
+                recents.getLastOutgoingCall()
+            } catch (_: SecurityException) {
+                // The provider can deny access even after the permission check.
+                return
+            }
         } else {
             _text.value?.let { _callNumberEvent.call(CallTarget(it, _selectedSim.value)) }
             _selectedSim.value = null
