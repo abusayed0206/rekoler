@@ -29,8 +29,10 @@
     <!-- call timer -->
     <TextView
         android:id="@+id/call_time_text"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:gravity="center"
+        android:layout_marginHorizontal="16dp"
         android:layout_marginTop="@dimen/default_spacing"
         android:textAppearance="@style/Chooloo.Text.Caption"
         app:layout_constraintEnd_toEndOf="parent"
@@ -42,8 +44,10 @@
     <!-- call status -->
     <TextView
         android:id="@+id/call_state_text"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:gravity="center"
+        android:layout_marginHorizontal="16dp"
         android:layout_marginTop="3dp"
         android:textAppearance="@style/Chooloo.Text.Title.Small"
         app:layout_constraintEnd_toEndOf="parent"
@@ -64,8 +68,12 @@
     <TextView
         android:id="@+id/call_name_text"
         style="@style/Chooloo.Text.Headline"
-        android:layout_width="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="3"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:gravity="center"
+        android:layout_marginHorizontal="16dp"
         android:layout_marginTop="@dimen/default_spacing_big"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"

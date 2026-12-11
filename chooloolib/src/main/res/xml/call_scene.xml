@@ -3,6 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <Transition
+        app:layoutDuringTransition="honorRequest"
         app:constraintSetEnd="@id/constraint_set_active_call"
         app:constraintSetStart="@id/constraint_set_incoming_call" />
 
@@ -17,12 +18,33 @@
             app:visibilityMode="ignore" />
         <Constraint
             android:id="@+id/call_time_text"
-            android:layout_width="wrap_content"
+            android:layout_marginHorizontal="16dp"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/default_spacing"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
+            app:visibilityMode="ignore" />
+        <Constraint
+            android:id="@+id/call_name_text"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="@dimen/default_spacing_big"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/call_image"
+            app:visibilityMode="ignore" />
+        <Constraint
+            android:id="@+id/call_state_text"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="3dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/call_time_text"
             app:visibilityMode="ignore" />
         <Constraint
             android:id="@+id/call_image"
@@ -84,6 +106,26 @@
             app:layout_constraintTop_toTopOf="parent"
             app:visibilityMode="ignore" />
         <Constraint
+            android:id="@+id/call_name_text"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="@dimen/default_spacing_big"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/call_image"
+            app:visibilityMode="ignore" />
+        <Constraint
+            android:id="@+id/call_state_text"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="3dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/call_time_text"
+            app:visibilityMode="ignore" />
+        <Constraint
             android:id="@+id/call_image"
             android:layout_width="@dimen/image_size_big"
             android:layout_height="@dimen/image_size_big"
@@ -94,7 +136,8 @@
             app:visibilityMode="ignore" />
         <Constraint
             android:id="@+id/call_time_text"
-            android:layout_width="wrap_content"
+            android:layout_marginHorizontal="16dp"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/default_spacing"
             app:layout_constraintEnd_toEndOf="parent"
