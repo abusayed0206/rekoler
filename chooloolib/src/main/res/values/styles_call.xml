@@ -34,8 +34,6 @@
     </style>
 
     <style name="Widget.Koler.Call.Initial" parent="">
-        <item name="android:background">@drawable/circle_background</item>
-        <item name="android:backgroundTint">?colorSurfaceVariant</item>
         <item name="android:fontFamily">sans-serif</item>
         <item name="android:gravity">center</item>
         <item name="android:includeFontPadding">false</item>

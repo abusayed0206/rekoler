@@ -63,16 +63,12 @@ class CallActivity : BaseActivity<CallViewState>() {
         }
 
         viewState.apply {
-            name.observe(this@CallActivity) {
-                val callerName = it?.takeUnless(String::isBlank)
-                    ?: getString(R.string.recents_unknown_caller)
-                binding.callNameText.text = callerName
-                val initial = callerName.trim()
-                binding.callInitial.text = initial.substring(0, initial.offsetByCodePoints(0, 1))
-                updateNumber()
+            name.observe(this@CallActivity) { updateIdentity() }
+            number.observe(this@CallActivity) { updateIdentity() }
+            avatarInitial.observe(this@CallActivity) {
+                binding.callInitial.text = it
+                updateAvatarFallback()
             }
-
-            number.observe(this@CallActivity) { updateNumber() }
             imageURI.observe(this@CallActivity) { updatePhoto() }
             imageRes.observe(this@CallActivity) { updatePhoto() }
 
@@ -193,11 +189,14 @@ class CallActivity : BaseActivity<CallViewState>() {
         dialpadViewState.char.observe(this) { it.ifNew?.let(viewState::onCharKey) }
     }
 
-    private fun updateNumber() {
+    private fun updateIdentity() = binding.run {
+        val name = viewState.name.value
         val number = viewState.number.value
-        binding.callNumberText.text = number
-        binding.callNumberText.isVisible =
-            !number.isNullOrBlank() && number != binding.callNameText.text.toString()
+        val displayName = name?.takeUnless(String::isBlank)
+            ?: getString(R.string.recents_unknown_caller)
+        callNameText.text = displayName
+        callNumberText.text = number
+        callNumberText.isVisible = !number.isNullOrBlank() && number != displayName
     }
 
     private fun updatePhoto() {
@@ -208,7 +207,13 @@ class CallActivity : BaseActivity<CallViewState>() {
             else setImageResource(resource ?: 0)
             isVisible = drawable != null
         }
-        binding.callInitial.isVisible = !binding.callImage.isVisible
+        updateAvatarFallback()
+    }
+
+    private fun updateAvatarFallback() = binding.run {
+        val showFallback = !callImage.isVisible
+        callInitial.isVisible = showFallback && callInitial.text.isNotEmpty()
+        callPersonIcon.isVisible = showFallback && callInitial.text.isEmpty()
     }
 
     companion object {

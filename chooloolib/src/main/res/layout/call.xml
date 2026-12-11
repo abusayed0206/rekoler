@@ -45,6 +45,8 @@
                 <FrameLayout
                     android:layout_width="112dp"
                     android:layout_height="112dp"
+                    android:background="@drawable/circle_background"
+                    android:backgroundTint="?colorSurfaceVariant"
                     android:importantForAccessibility="noHideDescendants">
 
                     <TextView
@@ -52,7 +54,16 @@
                         style="@style/Widget.Koler.Call.Initial"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        tools:text="P" />
+                        android:visibility="gone"
+                        tools:text="A" />
+
+                    <androidx.appcompat.widget.AppCompatImageView
+                        android:id="@+id/call_person_icon"
+                        android:layout_width="56dp"
+                        android:layout_height="56dp"
+                        android:layout_gravity="center"
+                        app:srcCompat="@drawable/person"
+                        app:tint="?colorOnSurfaceVariant" />
 
                     <com.google.android.material.imageview.ShapeableImageView
                         android:id="@+id/call_image"
